@@ -53,8 +53,10 @@
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\ModelPreview.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\GUISplitWindow.cs" />
     <Compile Include="Assets\Fate\Scripts\Editor\FateConfigMenu.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\UIStyle\Editor\UIPaletteEditor.cs" />
     <Compile Include="Assets\TutorialInfo\Scripts\Editor\ReadmeEditor.cs" />
     <Compile Include="Assets\Fate\Scripts\Editor\URPMigrationTools.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\UIStyle\Editor\UIPaletteGenerator.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\EventsTimelineModel.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\PlayeblePanel.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\AnimatorFloatCurvesView.cs" />

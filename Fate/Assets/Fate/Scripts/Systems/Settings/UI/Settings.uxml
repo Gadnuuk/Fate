@@ -15,8 +15,8 @@
 
     <!-- Full-screen opaque settings window. Hidden until SettingsWindow opens it. Tabs and rows are built from code. -->
     <engine:VisualElement name="settings-root" class="settings-root">
-        <engine:VisualElement name="settings-panel" class="settings-panel">
-            <engine:Label text="Settings" class="settings-panel__title" />
+        <engine:VisualElement name="settings-panel" class="fate-panel settings-panel">
+            <engine:Label text="Settings" class="fate-title settings-panel__title" />
             <engine:VisualElement name="settings-tabs" class="settings-tabs" />
             <engine:ScrollView name="settings-content" class="settings-content" mode="Vertical" horizontal-scroller-visibility="Hidden" />
             <engine:Label name="settings-description" text="" class="settings-description" />

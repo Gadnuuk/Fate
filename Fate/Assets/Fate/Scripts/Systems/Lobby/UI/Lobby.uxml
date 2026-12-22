@@ -10,7 +10,7 @@
     <engine:VisualElement name="lobby-root" class="lobby-root">
 
         <engine:VisualElement name="mode-select-panel" class="mode-select-panel">
-            <engine:Label text="Lobby" class="mode-select-panel__header" />
+            <engine:Label text="Lobby" class="fate-title mode-select-panel__header" />
             <engine:Button name="mode-host-button" text="Host" class="menu-button mode-select-button" />
             <engine:Button name="mode-join-button" text="Join" class="menu-button mode-select-button" />
             <engine:Button name="mode-select-back-button" text="Back to Main Menu" class="menu-button mode-select-panel__back-button" />
@@ -29,26 +29,26 @@
             </engine:VisualElement>
 
             <engine:VisualElement name="right-panel" class="right-panel">
-                <engine:Label text="Game Setup" class="right-panel__header" />
+                <engine:Label text="Game Setup" class="fate-heading right-panel__header" />
 
                 <engine:DropdownField name="content-bundle-dropdown" label="Content Bundle" class="content-bundle-dropdown" />
 
                 <engine:VisualElement class="right-panel__spacer" />
 
-                <engine:Button name="start-game-button" text="Start Game" class="menu-button start-game-button" />
+                <engine:Button name="start-game-button" text="Start Game" class="menu-button fate-button--accent start-game-button" />
             </engine:VisualElement>
         </engine:VisualElement>
 
         <engine:VisualElement name="join-panel" class="join-panel">
             <engine:VisualElement name="join-content-panel" class="right-panel">
-                <engine:Label text="Join Game" class="right-panel__header" />
+                <engine:Label text="Join Game" class="fate-heading right-panel__header" />
 
                 <engine:TextField name="join-ip-field" label="IP Address" class="join-ip-field" />
                 <engine:Label name="join-status-label" text="" class="join-status-label" />
 
                 <engine:ScrollView name="hosted-games-list" class="player-list" />
 
-                <engine:Button name="join-button" text="Join" class="menu-button start-game-button" />
+                <engine:Button name="join-button" text="Join" class="menu-button fate-button--accent start-game-button" />
                 <engine:Button name="leave-button" text="Leave" class="menu-button start-game-button" />
                 <engine:Button name="join-back-button" text="Back" class="menu-button back-button" />
             </engine:VisualElement>

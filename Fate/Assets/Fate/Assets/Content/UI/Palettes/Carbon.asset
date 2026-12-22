@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 783a8f4e84c04b47905fe88a4c7cefb1, type: 3}
+  m_Name: Carbon
+  m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.UIStyle.UIPalette
+  displayName: Carbon
+  theme: {fileID: -4733365628477956816, guid: 1c737303dbc4409da5c1f6b8df942cbc, type: 3}
+  background: {r: 0.0431373, g: 0.0470588, b: 0.054902, a: 1}
+  backdrop: {r: 0.0431373, g: 0.0470588, b: 0.054902, a: 0.74902}
+  surface: {r: 0.0823529, g: 0.0901961, b: 0.101961, a: 0.94902}
+  surfaceRaised: {r: 0.121569, g: 0.133333, b: 0.152941, a: 1}
+  primary: {r: 0.184314, g: 0.501961, b: 1, a: 1}
+  secondary: {r: 0.560784, g: 0.721569, b: 1, a: 1}
+  tertiary: {r: 0.352941, g: 0.384314, b: 0.439216, a: 1}
+  text: {r: 0.909804, g: 0.917647, b: 0.929412, a: 1}
+  textMuted: {r: 0.603922, g: 0.627451, b: 0.65098, a: 1}
+  textDisabled: {r: 0.372549, g: 0.388235, b: 0.407843, a: 1}
+  success: {r: 0.239216, g: 0.862745, b: 0.592157, a: 1}
+  warning: {r: 1, g: 0.784314, b: 0.341176, a: 1}
+  danger: {r: 1, g: 0.352941, b: 0.372549, a: 1}
+  border: {r: 1, g: 1, b: 1, a: 0.101961}
+  softAlpha: 0.18
+  mutedAlpha: 0.55
+  cornerRadius: 0
+  borderWidth: 2
+  font: {fileID: 0}

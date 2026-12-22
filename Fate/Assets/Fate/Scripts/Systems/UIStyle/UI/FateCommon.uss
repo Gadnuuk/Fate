@@ -1,0 +1,287 @@
+/* ==========================================================================================
+   Fate shared UI look
+   ------------------------------------------------------------------------------------------
+   Every color here is a palette variable (--fate-*) generated from the active UIPalette asset.
+   Never hard-code a color - add a role to UIPalette instead so every palette can define it.
+
+   Two layers:
+     1. Built-in controls (Button, Label, TextField, Dropdown, Slider, ScrollView, Toggle) are
+        restyled directly, so any new element picks up the look with no extra classes.
+     2. .fate-* utility classes for structure (panels, titles, dividers, selection) that new
+        screens can drop into UXML instead of re-describing the same look.
+
+   State language used throughout:
+     primary   = focused / selected (keyboard, gamepad, or code-driven selection)
+     secondary = mouse hover
+     tertiary  = structural trim and section labels
+   ========================================================================================== */
+
+/* ---------- Text ---------- */
+
+:root {
+    color: var(--fate-text);
+}
+
+.unity-label {
+    color: var(--fate-text);
+}
+
+/* ---------- Buttons ---------- */
+
+/* Border width is constant across every state so focus/hover never shifts layout - only colors change. */
+.unity-button {
+    background-color: var(--fate-surface-raised);
+    border-width: var(--fate-border-width);
+    border-color: var(--fate-border);
+    border-radius: var(--fate-radius);
+    color: var(--fate-text);
+}
+
+.unity-button:hover {
+    background-color: var(--fate-surface-raised);
+    border-color: var(--fate-secondary);
+    color: var(--fate-secondary);
+}
+
+.unity-button:focus,
+.unity-button:hover:focus {
+    background-color: var(--fate-primary-soft);
+    border-color: var(--fate-primary);
+    color: var(--fate-text);
+}
+
+.unity-button:active,
+.unity-button:hover:active {
+    background-color: var(--fate-primary-muted);
+    border-color: var(--fate-primary);
+    color: var(--fate-text);
+}
+
+.unity-button:disabled {
+    background-color: var(--fate-surface-soft);
+    border-color: var(--fate-border-soft);
+    color: var(--fate-text-disabled);
+}
+
+/* ---------- Fields (TextField, DropdownField, ...) ---------- */
+
+.unity-base-field__label {
+    color: var(--fate-text-muted);
+}
+
+.unity-base-field__input {
+    background-color: var(--fate-surface-raised);
+    border-width: 1px;
+    border-color: var(--fate-border);
+    border-radius: var(--fate-radius);
+    color: var(--fate-text);
+}
+
+.unity-base-field:hover > .unity-base-field__input {
+    border-color: var(--fate-secondary-muted);
+}
+
+.unity-base-field:focus > .unity-base-field__input {
+    border-color: var(--fate-primary);
+}
+
+.unity-base-field:focus > .unity-base-field__label {
+    color: var(--fate-primary);
+}
+
+.unity-base-text-field__input > .unity-text-element,
+.unity-base-popup-field__text {
+    color: var(--fate-text);
+}
+
+.unity-base-popup-field__arrow {
+    -unity-background-image-tint-color: var(--fate-secondary);
+}
+
+/* Dropdown menu that opens from a DropdownField. */
+.unity-base-dropdown__container-outer {
+    background-color: var(--fate-surface);
+    border-width: 1px;
+    border-color: var(--fate-tertiary-muted);
+    border-top-color: var(--fate-primary);
+    border-radius: var(--fate-radius);
+}
+
+.unity-base-dropdown__container-inner {
+    background-color: var(--fate-surface);
+    border-width: 0;
+}
+
+.unity-base-dropdown__item {
+    color: var(--fate-text);
+}
+
+.unity-base-dropdown__item:hover {
+    background-color: var(--fate-secondary-soft);
+}
+
+.unity-base-dropdown__item:checked {
+    background-color: var(--fate-primary-soft);
+}
+
+.unity-base-dropdown__label {
+    color: var(--fate-text);
+}
+
+.unity-base-dropdown__checkmark {
+    -unity-background-image-tint-color: var(--fate-primary);
+}
+
+/* ---------- Toggle ---------- */
+
+.unity-toggle__checkmark {
+    background-color: var(--fate-surface-raised);
+    border-color: var(--fate-border);
+    border-radius: var(--fate-radius);
+    -unity-background-image-tint-color: var(--fate-primary);
+}
+
+.unity-toggle:hover .unity-toggle__checkmark {
+    border-color: var(--fate-secondary);
+}
+
+/* ---------- Slider ---------- */
+
+.unity-base-slider__tracker {
+    background-color: var(--fate-surface-raised);
+    border-color: var(--fate-border);
+    border-radius: var(--fate-radius);
+}
+
+.unity-base-slider__dragger {
+    background-color: var(--fate-primary);
+    border-color: var(--fate-primary);
+    border-radius: var(--fate-radius);
+}
+
+.unity-base-slider:hover .unity-base-slider__dragger {
+    background-color: var(--fate-secondary);
+    border-color: var(--fate-secondary);
+}
+
+/* ---------- Scroll bars (built from a slider - quieter than a real slider) ---------- */
+
+.unity-scroller {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.unity-scroller .unity-base-slider__tracker {
+    background-color: var(--fate-tertiary-soft);
+    border-width: 0;
+}
+
+.unity-scroller .unity-base-slider__dragger {
+    background-color: var(--fate-tertiary-muted);
+    border-width: 0;
+}
+
+.unity-scroller .unity-base-slider:hover .unity-base-slider__dragger {
+    background-color: var(--fate-tertiary);
+}
+
+.unity-scroller__low-button,
+.unity-scroller__high-button {
+    background-color: var(--fate-surface-raised);
+    border-width: 0;
+    -unity-background-image-tint-color: var(--fate-text-muted);
+}
+
+/* ==========================================================================================
+   Utility classes - add these in UXML / code for new screens.
+   ========================================================================================== */
+
+/* Full-screen opaque cover. */
+.fate-screen {
+    background-color: var(--fate-background);
+}
+
+/* Full-screen translucent dim over gameplay / the menu scene. */
+.fate-backdrop {
+    background-color: var(--fate-backdrop);
+}
+
+/* A framed panel: neon top edge in primary, fading to secondary on the bottom. */
+.fate-panel {
+    padding: 16px;
+    background-color: var(--fate-surface);
+    border-width: 1px;
+    border-top-width: 2px;
+    border-color: var(--fate-border);
+    border-top-color: var(--fate-primary);
+    border-bottom-color: var(--fate-secondary-muted);
+    border-radius: var(--fate-radius);
+}
+
+/* A quieter grouping inside a panel (list rows, sub-sections). */
+.fate-inset {
+    padding: 6px;
+    background-color: var(--fate-surface-raised);
+    border-left-width: 2px;
+    border-left-color: var(--fate-tertiary-muted);
+    border-radius: var(--fate-radius);
+}
+
+/* Screen / panel title. */
+.fate-title {
+    font-size: 24px;
+    -unity-font-style: bold;
+    letter-spacing: 3px;
+    color: var(--fate-primary);
+}
+
+/* Heading inside a panel. */
+.fate-heading {
+    font-size: 18px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: var(--fate-secondary);
+}
+
+/* Small caps-style section label (column headers, setting groups). */
+.fate-section-label {
+    font-size: 13px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    color: var(--fate-tertiary);
+}
+
+.fate-text-muted {
+    color: var(--fate-text-muted);
+}
+
+.fate-text-success {
+    color: var(--fate-success);
+}
+
+.fate-text-warning {
+    color: var(--fate-warning);
+}
+
+.fate-text-danger {
+    color: var(--fate-danger);
+}
+
+.fate-divider {
+    height: 1px;
+    margin: 8px 0;
+    background-color: var(--fate-border);
+}
+
+/* Code-driven selection (for screens that steer selection from a specific player's input
+   rather than UI Toolkit focus). Matches the :focus look. */
+.fate-selected {
+    border-color: var(--fate-primary);
+    background-color: var(--fate-primary-soft);
+}
+
+/* A button that should stand out as the main call to action on its screen. */
+.fate-button--accent {
+    border-color: var(--fate-primary-muted);
+    color: var(--fate-primary);
+}

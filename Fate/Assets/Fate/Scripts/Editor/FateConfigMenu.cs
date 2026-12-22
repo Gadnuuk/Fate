@@ -4,6 +4,7 @@ using Fate.Systems.Boot;
 using Fate.Systems.Content;
 using Fate.Systems.Game;
 using Fate.Systems.InputActions;
+using Fate.Systems.UIStyle;
 using UnityEditor;
 using UnityEngine;
 
@@ -38,6 +39,22 @@ namespace Fate.EditorTools
 
         [MenuItem(Root + "Split Screen Layouts", priority = 60)]
         private static void OpenSplitScreenLayouts() => Open<SplitScreenLayoutSet>("Split Screen Layouts");
+
+        [MenuItem(Root + "UI Style/Style Settings", priority = 80)]
+        private static void OpenUIStyleSettings() => Open<UIStyleSettings>("UI Style Settings");
+
+        [MenuItem(Root + "UI Style/Default Palette", priority = 81)]
+        private static void OpenActivePalette()
+        {
+            UIPalette active = FindAssets<UIStyleSettings>().FirstOrDefault()?.activePalette;
+            if (active != null)
+                Show(active);
+            else
+                Open<UIPalette>("UI Palettes");
+        }
+
+        [MenuItem(Root + "UI Style/All Palettes", priority = 82)]
+        private static void OpenPalettes() => Open<UIPalette>("UI Palettes");
 
         private static void Open<T>(string label) where T : ScriptableObject
         {

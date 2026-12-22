@@ -29,7 +29,11 @@ namespace Fate.Systems.Settings
             if (Instance != this)
                 return;
 
-            categories.RemoveAll(category => category == null);
+            // A null entry is usually a category asset whose script failed to load (it then shows
+            // "missing script" in its inspector - reimport it). Say so rather than silently losing a tab.
+            int missing = categories.RemoveAll(category => category == null);
+            if (missing > 0)
+                Debug.LogWarning($"[Settings] {missing} settings categor{(missing == 1 ? "y is" : "ies are")} missing on {name} and won't get a tab. Check the Categories list and reimport any category asset that shows a missing script.", this);
             foreach (SettingsCategory category in categories)
                 category.Initialize();
 

@@ -1,24 +1,20 @@
+/* Colors come from the active UIPalette (--fate-* variables, see UIStyle/UI/FateCommon.uss). */
+
 .screen-root {
     flex-grow: 1;
     width: 100%;
     height: 100%;
     padding: 24px;
-    background-color: rgba(0, 0, 0, 1);
-}
-
-.screen-root Label {
-    color: rgb(235, 235, 235);
+    background-color: var(--fate-background);
 }
 
 .config-header {
-    font-size: 22px;
-    -unity-font-style: bold;
     margin-bottom: 16px;
 }
 
 .config-hint {
     font-size: 13px;
-    color: rgb(170, 170, 170);
+    color: var(--fate-text-muted);
     margin-bottom: 16px;
 }
 
@@ -33,32 +29,37 @@
     min-width: 160px;
     margin-right: 12px;
     padding: 8px;
-    background-color: rgba(0, 0, 0, 0.55);
+    background-color: var(--fate-surface);
+    border-width: 1px;
+    border-top-width: 2px;
+    border-color: var(--fate-border);
+    border-top-color: var(--fate-primary);
 }
 
 .player-column__header {
+    font-size: 13px;
     -unity-font-style: bold;
+    letter-spacing: 2px;
+    color: var(--fate-tertiary);
     margin-bottom: 8px;
 }
 
+/* Drop zone the claimed devices land in. */
 .player-column__slot {
     flex-grow: 1;
     flex-direction: row;
     flex-wrap: wrap;
     min-height: 80px;
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--fate-tertiary-soft);
 }
 
 /* ---------- Device pool ---------- */
 
 .pool-panel {
     margin-top: 16px;
-    padding: 8px;
-    background-color: rgba(0, 0, 0, 0.55);
 }
 
 .pool-panel__header {
-    -unity-font-style: bold;
     margin-bottom: 8px;
 }
 
@@ -73,7 +74,10 @@
     height: 56px;
     margin: 4px;
     padding: 4px;
-    background-color: rgb(60, 60, 60);
+    background-color: var(--fate-surface-raised);
+    border-width: 1px;
+    border-color: var(--fate-secondary-muted);
+    color: var(--fate-secondary);
     -unity-text-align: middle-center;
     white-space: normal;
 }
@@ -84,15 +88,4 @@
     margin-top: 16px;
     align-self: flex-end;
     padding: 8px 16px;
-    border-width: 2px;
-    border-color: rgba(0, 0, 0, 0);
-}
-
-.confirm-button:focus {
-    border-color: rgb(255, 196, 0);
-    background-color: rgba(255, 196, 0, 0.18);
-}
-
-.confirm-button:hover {
-    border-color: rgba(255, 196, 0, 0.6);
 }

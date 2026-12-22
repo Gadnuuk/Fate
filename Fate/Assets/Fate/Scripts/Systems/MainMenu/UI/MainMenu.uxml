@@ -2,11 +2,11 @@
     <Style src="project://database/Assets/Fate/Scripts/Systems/MainMenu/UI/MainMenu.uss?fileID=7433441132597879392&amp;guid=5fb5af91b7dbc434a92d6879aeedc06c&amp;type=3#MainMenu" />
     <engine:VisualElement name="screen-root" class="screen-root">
         <engine:VisualElement name="init-screen" class="screen init-screen">
-            <engine:Button name="join-button" text="Press to Join" class="join-button" />
+            <engine:Button name="join-button" text="Press to Join" class="fate-button--accent join-button" />
         </engine:VisualElement>
         <engine:VisualElement name="main-menu-screen" class="screen main-menu-screen">
             <engine:VisualElement name="menu-left-column" class="left-column">
-                <engine:Label text="MENU" class="left-column__header" />
+                <engine:Label text="MENU" class="fate-title left-column__header" />
 <!--                 <engine:Button name="mode-quickplay-button" text="Quick Play" class="menu-button" />
                 <engine:Button name="mode-custommatch-button" text="Custom Match" class="menu-button" /> -->
                 <engine:Button name="play-button" text="Play" class="menu-button" />
@@ -18,8 +18,8 @@
             </engine:VisualElement>
             <engine:VisualElement name="menu-right-area" class="right-area">
                 <engine:VisualElement name="profile-row" class="profile-row">
-                    <engine:VisualElement name="profile-panel" class="profile-panel">
-                        <engine:Label text="Players" class="profile-panel__header" />
+                    <engine:VisualElement name="profile-panel" class="fate-panel profile-panel">
+                        <engine:Label text="Players" class="fate-section-label profile-panel__header" />
                         <engine:VisualElement name="profile-list" class="profile-list" />
                         <engine:Button name="add-profile-button" text="+ Add Profile" class="menu-button" />
                     </engine:VisualElement>
@@ -28,10 +28,10 @@
             </engine:VisualElement>
         </engine:VisualElement>
         <engine:VisualElement name="login-screen" class="screen login-screen">
-            <engine:VisualElement name="login-panel" class="login-panel">
-                <engine:Label text="Select a Profile" class="login-panel__header" />
+            <engine:VisualElement name="login-panel" class="fate-panel login-panel">
+                <engine:Label text="Select a Profile" class="fate-heading login-panel__header" />
                 <engine:VisualElement name="profile-select-list" class="profile-select-list" />
-                <engine:VisualElement class="login-panel__divider" />
+                <engine:VisualElement class="fate-divider" />
                 <engine:TextField name="new-profile-name-field" label="New Profile" class="new-profile-field" />
                 <engine:Button name="create-profile-button" text="Create Profile" class="menu-button" />
                 <engine:Button name="login-cancel-button" text="Cancel" class="menu-button login-cancel-button" />

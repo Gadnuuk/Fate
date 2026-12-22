@@ -9,8 +9,8 @@
 
     <!-- Full-screen dim over every split-screen viewport. Hidden until PlayerMenuController opens it. -->
     <engine:VisualElement name="player-menu-root" class="player-menu-root">
-        <engine:VisualElement name="player-menu-panel" class="player-menu-panel">
-            <engine:Label name="player-menu-title" text="Paused" class="player-menu-panel__title" />
+        <engine:VisualElement name="player-menu-panel" class="fate-panel player-menu-panel">
+            <engine:Label name="player-menu-title" text="Paused" class="fate-title player-menu-panel__title" />
             <engine:Label name="player-menu-owner" text="" class="player-menu-panel__owner" />
             <engine:Button name="resume-button" text="Resume" class="player-menu-button" />
             <engine:Button name="settings-button" text="Settings" class="player-menu-button" />
@@ -19,8 +19,8 @@
             <engine:Button name="main-menu-button" text="Return to Main Menu" class="player-menu-button" />
         </engine:VisualElement>
 
-        <engine:VisualElement name="player-menu-confirm" class="player-menu-panel">
-            <engine:Label text="Are you sure?" class="player-menu-panel__title" />
+        <engine:VisualElement name="player-menu-confirm" class="fate-panel player-menu-panel">
+            <engine:Label text="Are you sure?" class="fate-title player-menu-panel__title" />
             <engine:Label name="confirm-message" text="" class="player-menu-panel__message" />
             <engine:Button name="confirm-yes-button" text="Yes" class="player-menu-button" />
             <engine:Button name="confirm-no-button" text="No" class="player-menu-button" />

@@ -9,17 +9,17 @@
 
     <engine:VisualElement name="screen-root" class="screen-root">
 
-        <engine:Label text="Configure Controllers" class="config-header" />
+        <engine:Label text="Configure Controllers" class="fate-title config-header" />
         <engine:Label text="Move toward a player to claim that column. Move past either end to release. Press Confirm (any device) to finish." class="config-hint" />
 
         <engine:VisualElement name="player-columns" class="player-columns" />
 
-        <engine:VisualElement name="pool-panel" class="pool-panel">
-            <engine:Label text="Devices" class="pool-panel__header" />
+        <engine:VisualElement name="pool-panel" class="fate-panel pool-panel">
+            <engine:Label text="Devices" class="fate-section-label pool-panel__header" />
             <engine:VisualElement name="device-pool" class="device-pool" />
         </engine:VisualElement>
 
-        <engine:Button name="confirm-button" text="Confirm Configuration" class="menu-button confirm-button" />
+        <engine:Button name="confirm-button" text="Confirm Configuration" class="menu-button fate-button--accent confirm-button" />
 
     </engine:VisualElement>
 </engine:UXML>

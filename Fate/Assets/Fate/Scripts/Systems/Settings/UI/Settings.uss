@@ -1,3 +1,5 @@
+/* Colors come from the active UIPalette (--fate-* variables, see UIStyle/UI/FateCommon.uss). */
+
 /* ---------- Window ---------- */
 
 /* Opaque full-screen cover over everything below it (menus, gameplay, every split-screen viewport). */
@@ -9,29 +11,21 @@
     bottom: 0;
     align-items: center;
     justify-content: center;
-    background-color: rgb(14, 14, 16);
+    background-color: var(--fate-background);
 }
 
+/* Look comes from .fate-panel; this only sizes it. */
 .settings-panel {
     flex-direction: column;
     width: 80%;
     max-width: 960px;
     height: 85%;
     padding: 24px;
-    background-color: rgb(26, 26, 30);
-    border-width: 1px;
-    border-color: rgba(255, 196, 0, 0.35);
-}
-
-.settings-panel Label {
-    color: rgb(235, 235, 235);
 }
 
 .settings-panel__title {
     flex-shrink: 0;
     font-size: 26px;
-    -unity-font-style: bold;
-    color: rgb(255, 196, 0);
     margin-bottom: 12px;
 }
 
@@ -43,10 +37,10 @@
     flex-shrink: 0;
     flex-direction: row;
     flex-wrap: wrap;
-    padding: 4px;
+    padding: 4px 0;
     margin-bottom: 12px;
-    border-width: 2px;
-    border-color: rgba(0, 0, 0, 0);
+    border-bottom-width: 1px;
+    border-bottom-color: var(--fate-border);
 }
 
 .settings-tab {
@@ -58,14 +52,14 @@
     border-width: 0 0 2px 0;
     border-color: rgba(0, 0, 0, 0);
     border-radius: 0;
-    background-color: rgba(255, 255, 255, 0.04);
-    color: rgb(170, 170, 170);
+    background-color: var(--fate-surface-raised);
+    color: var(--fate-text-muted);
 }
 
 .settings-tab--active {
-    color: rgb(255, 196, 0);
-    border-color: rgb(255, 196, 0);
-    background-color: rgba(255, 196, 0, 0.12);
+    color: var(--fate-primary);
+    border-color: var(--fate-primary);
+    background-color: var(--fate-primary-soft);
 }
 
 /* ---------- Rows ---------- */
@@ -84,7 +78,7 @@
     min-height: 40px;
     padding: 4px 12px;
     margin: 1px 0;
-    border-width: 2px;
+    border-width: var(--fate-border-width);
     border-color: rgba(0, 0, 0, 0);
 }
 
@@ -105,13 +99,14 @@
     min-height: 28px;
     margin-top: 12px;
     border-width: 0 0 1px 0;
-    border-color: rgba(255, 255, 255, 0.15);
+    border-color: var(--fate-border);
 }
 
 .settings-row--header .settings-row__label {
     font-size: 13px;
     -unity-font-style: bold;
-    color: rgb(150, 150, 150);
+    letter-spacing: 2px;
+    color: var(--fate-tertiary);
 }
 
 .settings-row--disabled {
@@ -120,8 +115,8 @@
 
 /* Selection is driven by SettingsWindow (the opening player's own input), not UI Toolkit focus. */
 .settings-selected {
-    border-color: rgb(255, 196, 0);
-    background-color: rgba(255, 196, 0, 0.12);
+    border-color: var(--fate-primary);
+    background-color: var(--fate-primary-soft);
 }
 
 /* ---------- Controls ---------- */
@@ -131,13 +126,6 @@
     padding: 4px 10px;
     font-size: 15px;
     border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.15);
-    background-color: rgba(255, 255, 255, 0.06);
-    color: rgb(235, 235, 235);
-}
-
-.settings-control-button:hover {
-    border-color: rgba(255, 196, 0, 0.6);
 }
 
 .settings-toggle {
@@ -145,7 +133,8 @@
 }
 
 .settings-toggle--on {
-    color: rgb(255, 196, 0);
+    color: var(--fate-success);
+    border-color: var(--fate-success-muted);
 }
 
 .settings-choice {
@@ -157,6 +146,7 @@
     flex-grow: 1;
     -unity-text-align: middle-center;
     font-size: 15px;
+    color: var(--fate-secondary);
 }
 
 .settings-slider {
@@ -173,6 +163,7 @@
     width: 64px;
     -unity-text-align: middle-right;
     font-size: 15px;
+    color: var(--fate-secondary);
 }
 
 .settings-binding {
@@ -186,12 +177,13 @@
 }
 
 .settings-binding__slot--selected {
-    border-color: rgba(255, 196, 0, 0.8);
+    border-color: var(--fate-primary-muted);
 }
 
 .settings-binding__slot--capturing {
-    background-color: rgba(255, 196, 0, 0.3);
-    color: rgb(255, 255, 255);
+    background-color: var(--fate-primary-muted);
+    border-color: var(--fate-primary);
+    color: var(--fate-text);
 }
 
 /* ---------- Footer ---------- */
@@ -203,8 +195,10 @@
     padding: 6px 12px;
     white-space: normal;
     font-size: 14px;
-    color: rgb(190, 190, 190);
-    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--fate-text-muted);
+    background-color: var(--fate-surface-raised);
+    border-left-width: 2px;
+    border-left-color: var(--fate-secondary-muted);
 }
 
 .settings-footer {
@@ -217,15 +211,13 @@
 .settings-footer__hint {
     flex-grow: 1;
     font-size: 12px;
-    color: rgb(130, 130, 130);
+    color: var(--fate-text-disabled);
 }
 
 .settings-footer-button {
     font-size: 16px;
     margin: 0 0 0 8px;
     padding: 8px 16px;
-    border-width: 2px;
-    border-color: rgba(0, 0, 0, 0);
 }
 
 /* ---------- Stats overlay ---------- */
@@ -235,12 +227,14 @@
     top: 8px;
     right: 8px;
     padding: 4px 8px;
-    background-color: rgba(0, 0, 0, 0.55);
+    background-color: var(--fate-backdrop);
+    border-right-width: 2px;
+    border-right-color: var(--fate-success-muted);
     display: none;
 }
 
 .stats-overlay__line {
     font-size: 13px;
-    color: rgb(170, 255, 140);
+    color: var(--fate-success);
     -unity-text-align: middle-right;
 }

@@ -1,3 +1,7 @@
+/* Colors come from the active UIPalette (--fate-* variables, see UIStyle/UI/FateCommon.uss).
+   Button / field colors and focus/hover states are themed globally - this file is layout only
+   plus a few local accents. */
+
 .screen-root {
     flex-grow: 1;
     width: 100%;
@@ -12,12 +16,6 @@
     bottom: 0;
 }
 
-/* Every label in this document sits on a dark translucent panel - keep it light so it
-   contrasts against both the panel and whatever bright scene shows through behind it. */
-.screen-root Label {
-    color: rgb(235, 235, 235);
-}
-
 /* ---------- Init screen ---------- */
 
 .init-screen {
@@ -27,18 +25,8 @@
 
 .join-button {
     font-size: 24px;
+    letter-spacing: 3px;
     padding: 16px 32px;
-    border-width: 2px;
-    border-color: rgba(0, 0, 0, 0);
-}
-
-.join-button:focus {
-    border-color: rgb(255, 196, 0);
-    background-color: rgba(255, 196, 0, 0.18);
-}
-
-.join-button:hover {
-    border-color: rgba(255, 196, 0, 0.6);
 }
 
 /* ---------- Main menu screen ---------- */
@@ -47,16 +35,17 @@
     flex-direction: row;
 }
 
+/* Full-height nav rail with a neon edge facing the scene. */
 .left-column {
     width: 260px;
     height: 100%;
     padding: 24px 12px;
-    background-color: rgba(0, 0, 0, 0.55);
+    background-color: var(--fate-surface);
+    border-right-width: 2px;
+    border-right-color: var(--fate-primary-muted);
 }
 
 .left-column__header {
-    font-size: 18px;
-    -unity-font-style: bold;
     margin-bottom: 12px;
 }
 
@@ -67,20 +56,6 @@
 .menu-button {
     margin: 4px 0;
     padding: 8px;
-    border-width: 2px;
-    border-color: rgba(0, 0, 0, 0);
-}
-
-/* Border width stays constant at all times (above) so focusing/unfocusing never shifts layout -
-   only the color changes. :focus is keyboard/gamepad navigation (what was hard to see); :hover
-   covers the mouse case for free since it's the same visual treatment. */
-.menu-button:focus {
-    border-color: rgb(255, 196, 0);
-    background-color: rgba(255, 196, 0, 0.18);
-}
-
-.menu-button:hover {
-    border-color: rgba(255, 196, 0, 0.6);
 }
 
 .right-area {
@@ -95,15 +70,14 @@
     justify-content: flex-end;
 }
 
+/* Look comes from .fate-panel; this only sizes and places it. */
 .profile-panel {
     min-width: 200px;
     margin: 12px;
     padding: 8px;
-    background-color: rgba(0, 0, 0, 0.55);
 }
 
 .profile-panel__header {
-    -unity-font-style: bold;
     margin-bottom: 4px;
 }
 
@@ -122,14 +96,13 @@
 }
 
 .profile-entry__device {
-    color: rgb(150, 150, 150);
+    color: var(--fate-text-muted);
     margin-left: 8px;
 }
 
 .scene-viewport {
     flex-grow: 1;
     width: 100%;
-    background-color: rgba(0, 0, 0, 0.15);
 }
 
 /* ---------- Login screen ---------- */
@@ -137,29 +110,21 @@
 .login-screen {
     align-items: center;
     justify-content: center;
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: var(--fate-backdrop);
 }
 
 .login-panel {
     width: 360px;
     padding: 20px;
-    background-color: rgb(30, 30, 30);
+    background-color: var(--fate-background);
 }
 
 .login-panel__header {
-    font-size: 18px;
-    -unity-font-style: bold;
     margin-bottom: 8px;
 }
 
 .profile-select-list {
     margin-bottom: 8px;
-}
-
-.login-panel__divider {
-    height: 1px;
-    margin: 8px 0;
-    background-color: rgba(255, 255, 255, 0.2);
 }
 
 .login-cancel-button {

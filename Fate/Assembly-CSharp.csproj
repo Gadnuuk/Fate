@@ -76,6 +76,7 @@
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\LocalRigs\BodySlopeRig.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Lobby\Runtime\PartyRosterService.cs" />
     <Compile Include="Assets\FishNet\Upgrading\UpgradeFromMirrorMenu.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\Categories\InterfaceSettingsCategory.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\move\JumpState.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponScripts\BoltAnimation.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Game\GameModeBase.cs" />
@@ -142,6 +143,7 @@
     <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\Categories\AudioSettingsCategory.cs" />
     <Compile Include="Assets\Polygon Arsenal\Demo\Scripts\PolygonOrbit.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\Input_Handler.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\UIStyle\Runtime\UIPalette.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Boot\Runtime\BootSequence.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Testing\Runtime\InputTest.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Weapon.cs" />
@@ -178,6 +180,7 @@
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\HitBoxColidersList.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Player\Runtime\PlayerProfile.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Game\PawnNetworkBridge.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\UIStyle\Runtime\UIStyleSettings.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\LocalRig.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponController.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\InputActions\Runtime\InputConfig.cs" />
@@ -199,11 +202,13 @@
     <None Include="Assets\PolygonSciFiSpace\Shaders\SyntyStudios_Asteroid.shader" />
     <None Include="Assets\Fate\Scripts\Systems\PlayerConfig\UI\PlayerControllerConfig.uss" />
     <None Include="Assets\Fate\Scripts\Systems\PlayerHud\UI\PlayerHud.uss" />
+    <None Include="Assets\Fate\Scripts\Systems\UIStyle\UI\Generated\Palette_Carbon.uss" />
     <None Include="Assets\PolygonPrototype\Shaders\Prototype_Object.shader" />
     <None Include="Assets\PolygonSciFiSpace\Shaders\POLYGON_Triplanar.shader" />
     <None Include="Assets\FishNet\LICENSE.txt" />
     <None Include="Assets\Fate\Scripts\Systems\Settings\UI\Settings.uss" />
     <None Include="Assets\Fate\Scripts\Systems\Lobby\UI\Lobby.uss" />
+    <None Include="Assets\Fate\Scripts\Systems\UIStyle\UI\FateCommon.uss" />
     <None Include="Assets\Polygon Arsenal\Shaders\Standard\PolyIntense.Shader" />
     <None Include="Assets\Polygon Arsenal\Shaders\Standard\PolyRimLightSelective.shader" />
     <None Include="Assets\Fate\Scripts\Systems\PlayerMenu\UI\PlayerMenu.uss" />
@@ -216,6 +221,7 @@
     <None Include="Assets\FishNet\DOCUMENTATION.txt" />
     <None Include="Assets\Fate\Scripts\Systems\MainMenu\UI\MainMenu.uxml" />
     <None Include="Assets\PolygonSciFiSpace\Shaders\SyntyStudios_Planet.shader" />
+    <None Include="Assets\Fate\Scripts\Systems\UIStyle\UI\Generated\Palette_VaporWave.uss" />
     <None Include="Assets\Fate\Scripts\Systems\PlayerHud\UI\PlayerHud.uxml" />
     <None Include="Assets\Polygon Arsenal\Shaders\Standard\PolyRimLightTransparent.shader" />
     <None Include="Assets\PolygonSciFiSpace\Shaders\SyntyStudios_Planet_Lines.shader" />
