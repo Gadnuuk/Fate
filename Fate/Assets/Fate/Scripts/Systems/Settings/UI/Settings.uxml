@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<engine:UXML
+    xmlns:engine="UnityEngine.UIElements"
+    xmlns:editor="UnityEditor.UIElements"
+    xsi:noNamespaceSchemaLocation="../../../../../UIElementsSchema/UnityEngine.UIElements.xsd"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+>
+    <engine:Style src="Settings.uss" />
+
+    <!-- Frame rate / ping readout (StatsOverlay). Outside settings-root so it shows during play. -->
+    <engine:VisualElement name="stats-overlay" class="stats-overlay" picking-mode="Ignore">
+        <engine:Label name="stats-fps" text="" class="stats-overlay__line" picking-mode="Ignore" />
+        <engine:Label name="stats-ping" text="" class="stats-overlay__line" picking-mode="Ignore" />
+    </engine:VisualElement>
+
+    <!-- Full-screen opaque settings window. Hidden until SettingsWindow opens it. Tabs and rows are built from code. -->
+    <engine:VisualElement name="settings-root" class="settings-root">
+        <engine:VisualElement name="settings-panel" class="settings-panel">
+            <engine:Label text="Settings" class="settings-panel__title" />
+            <engine:VisualElement name="settings-tabs" class="settings-tabs" />
+            <engine:ScrollView name="settings-content" class="settings-content" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+            <engine:Label name="settings-description" text="" class="settings-description" />
+            <engine:VisualElement class="settings-footer">
+                <engine:Label text="Up/Down select  ·  Left/Right change  ·  Confirm activate  ·  Back close" class="settings-footer__hint" />
+                <engine:Button name="settings-reset-button" text="Reset to Defaults" class="settings-footer-button" />
+                <engine:Button name="settings-back-button" text="Back" class="settings-footer-button" />
+            </engine:VisualElement>
+        </engine:VisualElement>
+    </engine:VisualElement>
+</engine:UXML>

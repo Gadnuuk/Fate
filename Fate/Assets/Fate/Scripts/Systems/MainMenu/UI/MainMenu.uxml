@@ -13,7 +13,7 @@
                 <!-- <engine:Button name="mode-join-button" text="Join" double-click-selects-word="true" class="menu-button" /> -->
                 <engine:VisualElement class="left-column__spacer" />
                 <engine:Button name="configure-controllers-button" text="Configure Controllers" class="menu-button" />
-                <engine:Button name="options-button" text="Options" class="menu-button" />
+                <engine:Button name="settings-button" text="Settings" class="menu-button" />
                 <engine:Button name="credits-button" text="Credits" class="menu-button" />
             </engine:VisualElement>
             <engine:VisualElement name="menu-right-area" class="right-area">

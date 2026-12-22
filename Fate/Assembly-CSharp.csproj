@@ -52,6 +52,7 @@
     <Compile Include="Assets\Fate\Scripts\Systems\Utilities\Runtime\Timer.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\EventModel.cs" />
     <Compile Include="Assets\Polygon Arsenal\Demo\Scripts\PolygonFireProjectile.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\SettingItem.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\BodyScripts\BodyTurnHandler.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\InputActions\Runtime\InputAction.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\AnimationState.cs" />
@@ -79,8 +80,10 @@
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponScripts\BoltAnimation.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Game\GameModeBase.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\PlayerHud\Runtime\PlayerHudManager.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\StatsOverlay.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Game\GameMode.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Game\FlyingPawnController.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\Categories\InputSettingsCategory.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Interfaces\ICurveEventsList.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\CinemachineComponents\CameraSwitcher.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponScripts\WeaponPickupNetwork.cs" />
@@ -107,7 +110,10 @@
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\RigExtension.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Boot\Runtime\BootSequenceEntry.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponScripts\WeaponPickup.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\Categories\AnalyticsSettingsCategory.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\LocalRigs\TransformToTargetRig.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\Categories\InputBindingSetting.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\Categories\GameplaySettingsCategory.cs" />
     <Compile Include="Assets\FishNet\Upgrading\MirrorUpgrade.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Game\InputCursorMode.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponScripts\BulletScripts\BulletOffline.cs" />
@@ -133,6 +139,7 @@
     <Compile Include="Assets\TutorialInfo\Scripts\Readme.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\AnimatorFloatCurveModel.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\InputActions\Runtime\GamepadButton.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\Categories\AudioSettingsCategory.cs" />
     <Compile Include="Assets\Polygon Arsenal\Demo\Scripts\PolygonOrbit.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\Input_Handler.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Boot\Runtime\BootSequence.cs" />
@@ -141,11 +148,13 @@
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\LocalRigs\HandIK.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\EventParameterConverter.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\PlayerMenu\Runtime\PlayerMenuController.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\AudioChannelSource.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Utilities\Runtime\SceneReference.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\Scripts\CinemachinePOVExtension.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\Extensions\PositionReturn_Extension.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Interfaces\IEventsLists.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponScripts\WeaponSight\WeaponSight_hangler.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\SettingsManager.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Game\GamePause.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\Extensions\RotReturn_Ex.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\Extensions\WeaponSightPositionGetter.cs" />
@@ -162,6 +171,7 @@
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\ViewingResistance.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Lobby\Runtime\SessionManager.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\RigExecutor.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\SettingsCategory.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Content\Runtime\ContentSceneManager.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponScripts\WeaponSight\WeaponSight.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\InputActions\Runtime\InputDevice.cs" />
@@ -177,7 +187,9 @@
     <Compile Include="Assets\Fate\Scripts\Systems\InputActions\Runtime\InputDefinition.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\RigList.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\move\CharacterMove.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\SettingsWindow.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\LocalRigs\Aim.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\Categories\GraphicsSettingsCategory.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponPoint.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Lobby\Runtime\PlayerIdentityBroadcast.cs" />
   </ItemGroup>
@@ -190,10 +202,12 @@
     <None Include="Assets\PolygonPrototype\Shaders\Prototype_Object.shader" />
     <None Include="Assets\PolygonSciFiSpace\Shaders\POLYGON_Triplanar.shader" />
     <None Include="Assets\FishNet\LICENSE.txt" />
+    <None Include="Assets\Fate\Scripts\Systems\Settings\UI\Settings.uss" />
     <None Include="Assets\Fate\Scripts\Systems\Lobby\UI\Lobby.uss" />
     <None Include="Assets\Polygon Arsenal\Shaders\Standard\PolyIntense.Shader" />
     <None Include="Assets\Polygon Arsenal\Shaders\Standard\PolyRimLightSelective.shader" />
     <None Include="Assets\Fate\Scripts\Systems\PlayerMenu\UI\PlayerMenu.uss" />
+    <None Include="Assets\Fate\Scripts\Systems\Settings\UI\Settings.uxml" />
     <None Include="Assets\PolygonSciFiSpace\Shaders\SyntyStudios_Triplanar_ObjectSpace.shader" />
     <None Include="Assets\Polygon Arsenal\Shaders\Standard\PolyRimLightSolid.shader" />
     <None Include="Assets\PolygonPrototype\Shaders\Prototype_Global.shader" />

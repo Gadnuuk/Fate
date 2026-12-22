@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Fate.Systems.Game;
 using Fate.Systems.InputActions;
 using Fate.Systems.Lobby;
+using Fate.Systems.Settings;
 using Fate.Systems.Utilities;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -85,6 +86,10 @@ namespace Fate.Systems.PlayerMenu
         private int _heldNavigateDirection;
         private float _nextNavigateTime;
 
+        // Set while this menu has the settings window open on top of it.
+        private bool _settingsOpen;
+        private int _settingsClosedFrame = -1;
+
         private static SessionManager Session => SessionManager.Instance;
 
         private void OnEnable()
@@ -103,12 +108,17 @@ namespace Fate.Systems.PlayerMenu
             SetVisible(_root, false);
 
             PlayerControllerManager.Instance.ControllerActionPressed += OnControllerActionPressed;
+            SettingsWindow.Instance.Closed += OnSettingsClosed;
         }
 
         private void OnDisable()
         {
             if (IsOpen)
                 Close();
+
+            SettingsWindow settings = FindFirstObjectByType<SettingsWindow>();
+            if (settings != null)
+                settings.Closed -= OnSettingsClosed;
 
             PlayerControllerManager manager = FindFirstObjectByType<PlayerControllerManager>();
             if (manager != null)
@@ -173,6 +183,9 @@ namespace Fate.Systems.PlayerMenu
             if (!IsOpen)
                 return;
 
+            if (_settingsOpen)
+                SettingsWindow.Instance.Close(); // OnSettingsClosed clears the flag
+
             foreach (PlayerController controller in _overriddenControllers)
             {
                 if (controller != null)
@@ -236,6 +249,11 @@ namespace Fate.Systems.PlayerMenu
             if (controller != _owner)
                 return;
 
+            // The settings window reads the owner's input itself while it's up. Also skip the frame
+            // it closed in, so the Back/Menu press that closed it doesn't close this menu too.
+            if (_settingsOpen || Time.frameCount == _settingsClosedFrame)
+                return;
+
             if (action == menuAction)
                 Close();
             else if (action == backAction)
@@ -267,7 +285,8 @@ namespace Fate.Systems.PlayerMenu
                 RefreshTitle();
             }
 
-            UpdateNavigation();
+            if (!_settingsOpen)
+                UpdateNavigation();
         }
 
         private void UpdateNavigation()
@@ -381,8 +400,25 @@ namespace Fate.Systems.PlayerMenu
 
         private void OnSettings()
         {
-            // Placeholder until the settings system exists.
-            Debug.Log($"{nameof(PlayerMenuController)}: Settings is not built yet.", this);
+            if (_settingsOpen)
+                return;
+
+            _settingsOpen = true;
+            SetVisible(_mainPanel, false);
+            SettingsWindow.Instance.Open(_owner);
+        }
+
+        private void OnSettingsClosed()
+        {
+            if (!_settingsOpen)
+                return; // opened by someone else (e.g. the main menu)
+
+            _settingsOpen = false;
+            _settingsClosedFrame = Time.frameCount;
+            _heldNavigateDirection = 0;
+
+            if (IsOpen)
+                ShowMainPanel();
         }
 
         private void OnRestart()

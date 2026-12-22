@@ -1,0 +1,246 @@
+/* ---------- Window ---------- */
+
+/* Opaque full-screen cover over everything below it (menus, gameplay, every split-screen viewport). */
+.settings-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(14, 14, 16);
+}
+
+.settings-panel {
+    flex-direction: column;
+    width: 80%;
+    max-width: 960px;
+    height: 85%;
+    padding: 24px;
+    background-color: rgb(26, 26, 30);
+    border-width: 1px;
+    border-color: rgba(255, 196, 0, 0.35);
+}
+
+.settings-panel Label {
+    color: rgb(235, 235, 235);
+}
+
+.settings-panel__title {
+    flex-shrink: 0;
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: rgb(255, 196, 0);
+    margin-bottom: 12px;
+}
+
+/* ---------- Tabs ---------- */
+
+/* Never shrinks: the panel has a fixed height, so without this a tall page (lots of rows)
+   squeezes the tab strip and its height changes from tab to tab. */
+.settings-tabs {
+    flex-shrink: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 4px;
+    margin-bottom: 12px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.settings-tab {
+    height: 34px;
+    flex-shrink: 0;
+    font-size: 16px;
+    margin: 0 6px 0 0;
+    padding: 6px 16px;
+    border-width: 0 0 2px 0;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    background-color: rgba(255, 255, 255, 0.04);
+    color: rgb(170, 170, 170);
+}
+
+.settings-tab--active {
+    color: rgb(255, 196, 0);
+    border-color: rgb(255, 196, 0);
+    background-color: rgba(255, 196, 0, 0.12);
+}
+
+/* ---------- Rows ---------- */
+
+/* Takes whatever height is left over, regardless of how many rows the page has. */
+.settings-content {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.settings-row {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    min-height: 40px;
+    padding: 4px 12px;
+    margin: 1px 0;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.settings-row__label {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 16px;
+}
+
+.settings-row__control {
+    width: 360px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+.settings-row--header {
+    min-height: 28px;
+    margin-top: 12px;
+    border-width: 0 0 1px 0;
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.settings-row--header .settings-row__label {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(150, 150, 150);
+}
+
+.settings-row--disabled {
+    opacity: 0.4;
+}
+
+/* Selection is driven by SettingsWindow (the opening player's own input), not UI Toolkit focus. */
+.settings-selected {
+    border-color: rgb(255, 196, 0);
+    background-color: rgba(255, 196, 0, 0.12);
+}
+
+/* ---------- Controls ---------- */
+
+.settings-control-button {
+    margin: 0;
+    padding: 4px 10px;
+    font-size: 15px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.15);
+    background-color: rgba(255, 255, 255, 0.06);
+    color: rgb(235, 235, 235);
+}
+
+.settings-control-button:hover {
+    border-color: rgba(255, 196, 0, 0.6);
+}
+
+.settings-toggle {
+    width: 90px;
+}
+
+.settings-toggle--on {
+    color: rgb(255, 196, 0);
+}
+
+.settings-choice {
+    flex-direction: row;
+    align-items: center;
+}
+
+.settings-choice__value {
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+    font-size: 15px;
+}
+
+.settings-slider {
+    flex-direction: row;
+    align-items: center;
+}
+
+.settings-slider__bar {
+    flex-grow: 1;
+    margin: 0 10px 0 0;
+}
+
+.settings-slider__value {
+    width: 64px;
+    -unity-text-align: middle-right;
+    font-size: 15px;
+}
+
+.settings-binding {
+    flex-direction: row;
+}
+
+.settings-binding__slot {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 6px;
+}
+
+.settings-binding__slot--selected {
+    border-color: rgba(255, 196, 0, 0.8);
+}
+
+.settings-binding__slot--capturing {
+    background-color: rgba(255, 196, 0, 0.3);
+    color: rgb(255, 255, 255);
+}
+
+/* ---------- Footer ---------- */
+
+.settings-description {
+    flex-shrink: 0;
+    min-height: 40px;
+    margin-top: 10px;
+    padding: 6px 12px;
+    white-space: normal;
+    font-size: 14px;
+    color: rgb(190, 190, 190);
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.settings-footer {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.settings-footer__hint {
+    flex-grow: 1;
+    font-size: 12px;
+    color: rgb(130, 130, 130);
+}
+
+.settings-footer-button {
+    font-size: 16px;
+    margin: 0 0 0 8px;
+    padding: 8px 16px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+/* ---------- Stats overlay ---------- */
+
+.stats-overlay {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 8px;
+    background-color: rgba(0, 0, 0, 0.55);
+    display: none;
+}
+
+.stats-overlay__line {
+    font-size: 13px;
+    color: rgb(170, 255, 140);
+    -unity-text-align: middle-right;
+}

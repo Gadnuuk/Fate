@@ -5,6 +5,7 @@ using Fate.Systems.Game;
 using Fate.Systems.InputActions;
 using Fate.Systems.Player;
 using Fate.Systems.PlayerConfig;
+using Fate.Systems.Settings;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -35,6 +36,9 @@ namespace Fate.Systems.MainMenu
         // Unity "fake null" if it's already gone, which the null-check below handles safely).
         private PlayerControllerConfigWindow _configWindow;
 
+        // Same caching reason as _configWindow above.
+        private SettingsWindow _settingsWindow;
+
         [Tooltip("Loaded via ContentSceneManager when Host is clicked in the main menu.")]
         [SerializeField] private ContentBundle lobbyBundle;
 
@@ -53,16 +57,18 @@ namespace Fate.Systems.MainMenu
         private Button _playButton;
         //private Button _joinPartyButton;
         private Button _configureControllersButton;
-        private Button _optionsButton;
+        private Button _settingsButton;
         private Button _creditsButton;
         private TextField _newProfileNameField;
 
         private bool _isFirstLogin;
+        private bool _settingsOpen;
 
         private void Awake()
         {
             _profileManager = ProfileManager.Instance;
             _configWindow = PlayerControllerConfigWindow.Instance;
+            _settingsWindow = SettingsWindow.Instance;
 
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
 
@@ -81,7 +87,7 @@ namespace Fate.Systems.MainMenu
             _playButton = root.Q<Button>("play-button");
             //_joinPartyButton = root.Q<Button>("mode-join-button");
             _configureControllersButton = root.Q<Button>("configure-controllers-button");
-            _optionsButton = root.Q<Button>("options-button");
+            _settingsButton = root.Q<Button>("settings-button");
             _creditsButton = root.Q<Button>("credits-button");
             _newProfileNameField = root.Q<TextField>("new-profile-name-field");
         }
@@ -97,9 +103,10 @@ namespace Fate.Systems.MainMenu
             _playButton.clicked += OnPlayClicked;
             //_joinPartyButton.clicked += () => Debug.Log("Join - not yet implemented.");
             _configureControllersButton.clicked += OnConfigureControllersClicked;
-            _optionsButton.clicked += () => Debug.Log("Options - not yet implemented.");
+            _settingsButton.clicked += OnSettingsClicked;
             _creditsButton.clicked += () => Debug.Log("Credits - not yet implemented.");
             _configWindow.Closed += OnConfigureControllersClosed;
+            _settingsWindow.Closed += OnSettingsClosed;
 
             // ProfileManager is a persistent singleton (see its field declaration above) - any
             // profiles logged in earlier this session (e.g. before a Host -> Back to Main Menu
@@ -128,9 +135,18 @@ namespace Fate.Systems.MainMenu
             _loginCancelButton.clicked -= OnLoginCancelClicked;
             _playButton.clicked -= OnPlayClicked;
             _configureControllersButton.clicked -= OnConfigureControllersClicked;
+            _settingsButton.clicked -= OnSettingsClicked;
 
             if (_configWindow != null)
                 _configWindow.Closed -= OnConfigureControllersClosed;
+
+            if (_settingsWindow != null)
+            {
+                _settingsWindow.Closed -= OnSettingsClosed;
+                if (_settingsOpen)
+                    _settingsWindow.Close(); // e.g. the scene unloading while it's open
+                _settingsOpen = false;
+            }
         }
 
         private void OnJoinClicked()
@@ -180,6 +196,26 @@ namespace Fate.Systems.MainMenu
         {
             SetVisible(_mainMenuScreen, true);
             RefreshProfileList(); // device assignments may have just changed - refresh the per-player device labels
+        }
+
+        // Hidden underneath for the same focus-ring reason as OnConfigureControllersClicked. The
+        // settings window is driven by the global controller here - any device can navigate it,
+        // since nobody is in a game yet.
+        private void OnSettingsClicked()
+        {
+            _settingsOpen = true;
+            SetVisible(_mainMenuScreen, false);
+            _settingsWindow.Open(PlayerControllerManager.Instance.GlobalController);
+        }
+
+        private void OnSettingsClosed()
+        {
+            // The pause menu opens the same window - only react when this screen opened it.
+            if (!_settingsOpen)
+                return;
+
+            _settingsOpen = false;
+            SetVisible(_mainMenuScreen, true);
         }
 
         // The lobby is its own content scene now (see ContentBundle / ContentSceneManager) - loading

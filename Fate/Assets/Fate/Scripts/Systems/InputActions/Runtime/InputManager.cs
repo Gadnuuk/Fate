@@ -28,6 +28,16 @@ namespace Fate.Systems.InputActions
         private readonly Dictionary<(InputAction, InputDevice), bool> _buttonStates = new();
         private readonly Dictionary<(InputAction, InputDevice), float> _axisValues = new();
 
+        // Player rebinds (see SetBindingOverride). Kept apart from the config asset so rebinding at
+        // runtime never writes into the ScriptableObject (which would persist in the editor).
+        private readonly Dictionary<InputAction, InputDefinition> _overrides = new();
+
+        // Per-action multipliers applied to axis values after the -1..1 clamp (see SetAxisScale).
+        private readonly Dictionary<InputAction, (float Keyboard, float Gamepad)> _axisScales = new();
+
+        /// <summary>Raised after a binding override is set or cleared.</summary>
+        public event Action BindingsChanged;
+
         public InputConfig Config
         {
             get => config;
@@ -44,11 +54,88 @@ namespace Fate.Systems.InputActions
                 if (binding.Action == null)
                     continue;
 
-                if (binding.Definition.Kind == InputKind.Button)
-                    UpdateButtonAllDevices(binding.Action, binding.Definition);
+                InputDefinition definition = GetDefinition(binding.Action) ?? binding.Definition;
+                if (definition.Kind == InputKind.Button)
+                    UpdateButtonAllDevices(binding.Action, definition);
                 else
-                    UpdateAxisAllDevices(binding.Action, binding.Definition);
+                    UpdateAxisAllDevices(binding.Action, definition);
             }
+        }
+
+        // ---- Runtime binding overrides and axis scaling (driven by the Input settings) ----
+
+        /// <summary>The binding currently in effect for <paramref name="action"/>: the player's override if one is set, otherwise the config's. Null if the config doesn't bind it. Treat as read-only - change it through <see cref="SetBindingOverride"/>.</summary>
+        public InputDefinition GetDefinition(InputAction action)
+        {
+            if (action == null)
+                return null;
+
+            return _overrides.TryGetValue(action, out InputDefinition definition) ? definition : GetDefaultDefinition(action);
+        }
+
+        /// <summary>The binding the config asset declares for <paramref name="action"/>, ignoring any override.</summary>
+        public InputDefinition GetDefaultDefinition(InputAction action)
+        {
+            if (config == null || action == null)
+                return null;
+
+            foreach (InputBinding binding in config.Bindings)
+            {
+                if (binding.Action == action)
+                    return binding.Definition;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Replaces <paramref name="action"/>'s binding with a copy of the one currently in effect,
+        /// changed by <paramref name="edit"/>. The config asset is never modified.
+        /// </summary>
+        public void SetBindingOverride(InputAction action, Action<InputDefinition> edit)
+        {
+            InputDefinition current = GetDefinition(action);
+            if (current == null || edit == null)
+                return;
+
+            InputDefinition copy = JsonUtility.FromJson<InputDefinition>(JsonUtility.ToJson(current));
+            edit(copy);
+            _overrides[action] = copy;
+            BindingsChanged?.Invoke();
+        }
+
+        /// <summary>Drops <paramref name="action"/>'s override, returning it to the config's binding.</summary>
+        public void ClearBindingOverride(InputAction action)
+        {
+            if (action != null && _overrides.Remove(action))
+                BindingsChanged?.Invoke();
+        }
+
+        /// <summary>Drops every override.</summary>
+        public void ClearAllBindingOverrides()
+        {
+            if (_overrides.Count == 0)
+                return;
+
+            _overrides.Clear();
+            BindingsChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Multiplies <paramref name="action"/>'s axis value by <paramref name="keyboardScale"/> on
+        /// the keyboard/mouse device and <paramref name="gamepadScale"/> on gamepads - sensitivity
+        /// and inversion (negative scale). Applied after the -1..1 clamp, so a scaled axis can read
+        /// beyond that range.
+        /// </summary>
+        public void SetAxisScale(InputAction action, float keyboardScale, float gamepadScale)
+        {
+            if (action == null)
+                return;
+
+            if (Mathf.Approximately(keyboardScale, 1f) && Mathf.Approximately(gamepadScale, 1f))
+                _axisScales.Remove(action);
+            else
+                _axisScales[action] = (keyboardScale, gamepadScale);
         }
 
         /// <summary>Whether this action is held. If <paramref name="device"/> is null, returns true if it's held on any device.</summary>
@@ -66,7 +153,7 @@ namespace Fate.Systems.InputActions
             return false;
         }
 
-        /// <summary>The current value (-1..1) of an axis action. If <paramref name="device"/> is null, returns the value from whichever device is driven furthest from zero.</summary>
+        /// <summary>The current value (-1..1, or beyond if scaled - see <see cref="SetAxisScale"/>) of an axis action. If <paramref name="device"/> is null, returns the value from whichever device is driven furthest from zero.</summary>
         public float GetAxis(InputAction action, InputDevice? device = null)
         {
             if (device.HasValue)
@@ -93,10 +180,12 @@ namespace Fate.Systems.InputActions
 
         private void UpdateAxisAllDevices(InputAction action, InputDefinition definition)
         {
-            _axisValues[(action, InputDevice.Keyboard)] = ReadKeyboardAxis(definition);
+            (float keyboardScale, float gamepadScale) = _axisScales.TryGetValue(action, out var scale) ? scale : (1f, 1f);
+
+            _axisValues[(action, InputDevice.Keyboard)] = ReadKeyboardAxis(definition) * keyboardScale;
 
             for (int gamepadIndex = 1; gamepadIndex <= GamepadInputMap.MaxGamepads; gamepadIndex++)
-                _axisValues[(action, IndexToGamepadDevice(gamepadIndex))] = ReadGamepadAxis(definition, gamepadIndex);
+                _axisValues[(action, IndexToGamepadDevice(gamepadIndex))] = ReadGamepadAxis(definition, gamepadIndex) * gamepadScale;
         }
 
         private void UpdateButton(InputAction action, InputDevice device, bool held)

@@ -13,7 +13,7 @@
             <engine:Label name="player-menu-title" text="Paused" class="player-menu-panel__title" />
             <engine:Label name="player-menu-owner" text="" class="player-menu-panel__owner" />
             <engine:Button name="resume-button" text="Resume" class="player-menu-button" />
-            <engine:Button name="settings-button" text="Settings" class="player-menu-button player-menu-button--placeholder" />
+            <engine:Button name="settings-button" text="Settings" class="player-menu-button" />
             <engine:Button name="restart-button" text="Restart" class="player-menu-button" />
             <engine:Button name="lobby-button" text="Return to Lobby" class="player-menu-button" />
             <engine:Button name="main-menu-button" text="Return to Main Menu" class="player-menu-button" />
