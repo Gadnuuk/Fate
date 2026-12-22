@@ -1,0 +1,12 @@
+.player-hud-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* One per local player. Position and size are set from code to match the player's camera viewport. */
+.player-hud {
+    position: absolute;
+}

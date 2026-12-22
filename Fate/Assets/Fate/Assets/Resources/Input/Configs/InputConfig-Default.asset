@@ -85,3 +85,27 @@ MonoBehaviour:
       GamepadAxis: 4
       GamepadPositive: 0
       GamepadNegative: 0
+  - Action: {fileID: 11400000, guid: 24273af57687491cb71ef4a6f32a2859, type: 2}
+    Definition:
+      Kind: 0
+      KeyboardKey: 27
+      KeyboardPositive: 0
+      KeyboardNegative: 0
+      MouseAxis: 0
+      MouseSensitivity: 1
+      GamepadButton: 10
+      GamepadAxis: 0
+      GamepadPositive: 0
+      GamepadNegative: 0
+  - Action: {fileID: 11400000, guid: ea7fce0769c34aabbbc462c9c0e2fb6e, type: 2}
+    Definition:
+      Kind: 0
+      KeyboardKey: 8
+      KeyboardPositive: 0
+      KeyboardNegative: 0
+      MouseAxis: 0
+      MouseSensitivity: 1
+      GamepadButton: 2
+      GamepadAxis: 0
+      GamepadPositive: 0
+      GamepadNegative: 0

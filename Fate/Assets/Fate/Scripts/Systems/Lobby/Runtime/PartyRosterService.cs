@@ -69,6 +69,7 @@ namespace Fate.Systems.Lobby
         {
             InstanceFinder.ServerManager.RegisterBroadcast<PlayerIdentityBroadcast>(OnPlayerIdentityBroadcast, requireAuthentication: false);
             InstanceFinder.ServerManager.OnRemoteConnectionState += OnRemoteConnectionState;
+            InstanceFinder.ServerManager.OnServerConnectionState += OnServerConnectionState;
         }
 
         private void OnDisable()
@@ -78,6 +79,7 @@ namespace Fate.Systems.Lobby
 
             InstanceFinder.ServerManager.UnregisterBroadcast<PlayerIdentityBroadcast>(OnPlayerIdentityBroadcast);
             InstanceFinder.ServerManager.OnRemoteConnectionState -= OnRemoteConnectionState;
+            InstanceFinder.ServerManager.OnServerConnectionState -= OnServerConnectionState;
         }
 
         private void OnPlayerIdentityBroadcast(NetworkConnection conn, PlayerIdentityBroadcast broadcast, Channel channel)
@@ -104,6 +106,28 @@ namespace Fate.Systems.Lobby
                 return;
 
             if (_rosters.Remove(conn))
+                RosterRemoved?.Invoke(conn);
+        }
+
+        /// <summary>
+        /// Fallback cleanup for a full server stop: FishNet's transport can drop queued
+        /// per-connection Stopped events for peers that were still live at the moment the server
+        /// socket itself closes (e.g. Tugboat's queue reset mid-shutdown), so OnRemoteConnectionState
+        /// never fires for them and they'd otherwise stay in <see cref="_rosters"/> forever - stale
+        /// entries a later hosted session would then try to read addresses from. Once the server is
+        /// fully Stopped no connection it had is still valid, so this clears everything unconditionally
+        /// rather than trying to figure out which entries OnRemoteConnectionState already caught.
+        /// </summary>
+        private void OnServerConnectionState(ServerConnectionStateArgs args)
+        {
+            if (args.ConnectionState != LocalConnectionState.Stopped || _rosters.Count == 0)
+                return;
+
+            NetworkConnection[] remaining = new NetworkConnection[_rosters.Count];
+            _rosters.Keys.CopyTo(remaining, 0);
+            _rosters.Clear();
+
+            foreach (NetworkConnection conn in remaining)
                 RosterRemoved?.Invoke(conn);
         }
 

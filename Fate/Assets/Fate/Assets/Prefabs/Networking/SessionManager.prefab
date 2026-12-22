@@ -45,3 +45,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   defaultGameModePrefab: {fileID: 961214034557622547, guid: 2b4efe8921ad4757be3063176edd59db, type: 3}
+  mainMenuBundle: {fileID: 11400000, guid: 133afac8f0bccfb23643a9acaf8f67da, type: 2}
+  lobbyBundle: {fileID: 11400000, guid: 10dd76284796b3e98ab6d377ba87f056, type: 2}

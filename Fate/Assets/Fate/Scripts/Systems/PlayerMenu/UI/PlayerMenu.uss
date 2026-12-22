@@ -1,0 +1,65 @@
+.player-menu-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* The vertical group of options. */
+.player-menu-panel {
+    flex-direction: column;
+    width: 320px;
+    padding: 20px;
+    background-color: rgba(0, 0, 0, 0.75);
+    border-width: 1px;
+    border-color: rgba(255, 196, 0, 0.35);
+}
+
+.player-menu-panel Label {
+    color: rgb(235, 235, 235);
+}
+
+.player-menu-panel__title {
+    font-size: 22px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(255, 196, 0);
+    margin-bottom: 4px;
+}
+
+.player-menu-panel__owner {
+    font-size: 13px;
+    -unity-text-align: middle-center;
+    color: rgb(170, 170, 170);
+    margin-bottom: 12px;
+}
+
+.player-menu-panel__message {
+    font-size: 15px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 16px;
+}
+
+.player-menu-button {
+    font-size: 18px;
+    margin: 4px 0;
+    padding: 8px 12px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+/* Selection is driven by PlayerMenuController (the opening player's own input), not UI Toolkit
+   focus - so any gamepad can't steer another player's menu. */
+.player-menu-button--selected {
+    border-color: rgb(255, 196, 0);
+    background-color: rgba(255, 196, 0, 0.18);
+}
+
+.player-menu-button--placeholder {
+    color: rgb(140, 140, 140);
+}

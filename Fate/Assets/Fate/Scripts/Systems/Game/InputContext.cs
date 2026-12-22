@@ -16,6 +16,12 @@ namespace Fate.Systems.Game
         [SerializeField]
         private List<InputAction> actions = new();
 
+        [Tooltip("What the mouse cursor does while this context is in effect for the keyboard-and-mouse player. Ignored for gamepad players. Applied by CursorController.")]
+        [SerializeField]
+        private InputCursorMode cursorMode = InputCursorMode.Free;
+
+        public InputCursorMode CursorMode => cursorMode;
+
         private HashSet<InputAction> _lookup;
 
         public bool Contains(InputAction action)

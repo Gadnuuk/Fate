@@ -32,5 +32,20 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Fate/Assets/Scenes/Core/fishnet.unity
     guid: d57c476420be6ae48a6fd39bf05f626c
+  - enabled: 1
+    path: Assets/Fate/Assets/Scenes/Core/ui.unity
+    guid: 4316c49c53775a44892181c944f3c781
+  - enabled: 1
+    path: Assets/Fate/Assets/Scenes/Dev/debug_ui.unity
+    guid: 2b803552f44742645868a5f633210ecc
+  - enabled: 1
+    path: Assets/Fate/Assets/Scenes/Maps/Sandbox/game_sandbox.unity
+    guid: 3baf3141c73e15d4cafbddeeb25fc10b
+  - enabled: 1
+    path: Assets/Fate/Assets/Scenes/Core/main_content.unity
+    guid: 66918ad52d9422061066388494874345
+  - enabled: 1
+    path: Assets/Fate/Assets/Scenes/Core/lobby.unity
+    guid: 31eb3e614f0d4ffb22e839f1632c438d
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

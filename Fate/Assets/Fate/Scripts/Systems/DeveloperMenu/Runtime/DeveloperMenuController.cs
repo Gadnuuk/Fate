@@ -1,4 +1,5 @@
 using Fate.Systems.Content;
+using Fate.Systems.Game;
 using Fate.Systems.Lobby;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -63,6 +64,14 @@ namespace Fate.Systems.DeveloperMenu
         private void SetVisible(bool visible)
         {
             _panel.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+
+            // Gameplay locks the cursor - keep it free while this menu is up so its buttons are clickable.
+            if (visible)
+                CursorController.RequestFree(this);
+            else
+                CursorController.ReleaseFree(this);
         }
+
+        private void OnDestroy() => CursorController.ReleaseFree(this);
     }
 }

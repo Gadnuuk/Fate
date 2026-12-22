@@ -31,6 +31,13 @@ namespace Fate.Systems.Game
         [SerializeField]
         private NetworkObject defaultPawnPrefab;
 
+        [Tooltip("Whether the host's player menu offers Restart for this mode. Restart reloads the current content bundle from scratch (see SessionManager.RestartGame).")]
+        [SerializeField]
+        private bool supportsRestart = true;
+
+        /// <summary>Whether this mode can be restarted from the player menu. Override for modes where it depends on runtime state.</summary>
+        public virtual bool SupportsRestart => supportsRestart;
+
         /// <summary>The single live instance for this session, or null if no GameMode currently exists.</summary>
         public static GameModeBase Current { get; private set; }
 

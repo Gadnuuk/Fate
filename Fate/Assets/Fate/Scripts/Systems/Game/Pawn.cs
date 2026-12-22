@@ -10,6 +10,13 @@ namespace Fate.Systems.Game
         private bool isGlobal = false;
         public bool IsGlobal{ get => isGlobal; set => isGlobal = value;}
 
+        [Tooltip("Input actions that mean something while driving this pawn. A PlayerController switches to this context when it possesses the pawn; if left empty it falls back to PlayerControllerManager's default gameplay context. Ignored for global pawns - the global controller keeps its own context.")]
+        [SerializeField]
+        private InputContext inputContext;
+
+        /// <summary>The context a possessing <see cref="PlayerController"/> should filter input through, or null to use the default.</summary>
+        public InputContext InputContext => inputContext;
+
         private IPossessionHandler[] _possessionHandlers;
 
         /// <summary>The controller currently possessing this pawn, or null if none.</summary>

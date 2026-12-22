@@ -20,7 +20,7 @@
   </PropertyGroup>
   <PropertyGroup>
     <NoWarn>0169;USG0001</NoWarn>
-    <DefineConstants>UNITY_6000_0_49;UNITY_6000_0;UNITY_6000;UNITY_5_3_OR_NEWER;UNITY_5_4_OR_NEWER;UNITY_5_5_OR_NEWER;UNITY_5_6_OR_NEWER;UNITY_2017_1_OR_NEWER;UNITY_2017_2_OR_NEWER;UNITY_2017_3_OR_NEWER;UNITY_2017_4_OR_NEWER;UNITY_2018_1_OR_NEWER;UNITY_2018_2_OR_NEWER;UNITY_2018_3_OR_NEWER;UNITY_2018_4_OR_NEWER;UNITY_2019_1_OR_NEWER;UNITY_2019_2_OR_NEWER;UNITY_2019_3_OR_NEWER;UNITY_2019_4_OR_NEWER;UNITY_2020_1_OR_NEWER;UNITY_2020_2_OR_NEWER;UNITY_2020_3_OR_NEWER;UNITY_2021_1_OR_NEWER;UNITY_2021_2_OR_NEWER;UNITY_2021_3_OR_NEWER;UNITY_2022_1_OR_NEWER;UNITY_2022_2_OR_NEWER;UNITY_2022_3_OR_NEWER;UNITY_2023_1_OR_NEWER;UNITY_2023_2_OR_NEWER;UNITY_2023_3_OR_NEWER;UNITY_6000_0_OR_NEWER;PLATFORM_ARCH_64;UNITY_64;UNITY_INCLUDE_TESTS;ENABLE_AR;ENABLE_AUDIO;ENABLE_CACHING;ENABLE_CLOTH;ENABLE_EVENT_QUEUE;ENABLE_MICROPHONE;ENABLE_MULTIPLE_DISPLAYS;ENABLE_PHYSICS;ENABLE_TEXTURE_STREAMING;ENABLE_VIRTUALTEXTURING;ENABLE_LZMA;ENABLE_UNITYEVENTS;ENABLE_VR;ENABLE_WEBCAM;ENABLE_UNITYWEBREQUEST;ENABLE_WWW;ENABLE_CLOUD_SERVICES;ENABLE_CLOUD_SERVICES_ADS;ENABLE_CLOUD_SERVICES_USE_WEBREQUEST;ENABLE_CLOUD_SERVICES_CRASH_REPORTING;ENABLE_CLOUD_SERVICES_PURCHASING;ENABLE_CLOUD_SERVICES_ANALYTICS;ENABLE_CLOUD_SERVICES_BUILD;ENABLE_EDITOR_GAME_SERVICES;ENABLE_UNITY_GAME_SERVICES_ANALYTICS_SUPPORT;ENABLE_CLOUD_LICENSE;ENABLE_EDITOR_HUB_LICENSE;ENABLE_WEBSOCKET_CLIENT;ENABLE_GENERATE_NATIVE_PLUGINS_FOR_ASSEMBLIES_API;ENABLE_DIRECTOR_AUDIO;ENABLE_DIRECTOR_TEXTURE;ENABLE_MANAGED_JOBS;ENABLE_MANAGED_TRANSFORM_JOBS;ENABLE_MANAGED_ANIMATION_JOBS;ENABLE_MANAGED_AUDIO_JOBS;ENABLE_MANAGED_UNITYTLS;INCLUDE_DYNAMIC_GI;ENABLE_SCRIPTING_GC_WBARRIERS;PLATFORM_SUPPORTS_MONO;RENDER_SOFTWARE_CURSOR;ENABLE_MARSHALLING_TESTS;ENABLE_VIDEO;ENABLE_NAVIGATION_OFFMESHLINK_TO_NAVMESHLINK;ENABLE_ACCELERATOR_CLIENT_DEBUGGING;TEXTCORE_1_0_OR_NEWER;EDITOR_ONLY_NAVMESH_BUILDER_DEPRECATED;PLATFORM_STANDALONE_WIN;PLATFORM_STANDALONE;UNITY_STANDALONE_WIN;UNITY_STANDALONE;ENABLE_RUNTIME_GI;ENABLE_MOVIES;ENABLE_NETWORK;ENABLE_NVIDIA;ENABLE_AMD;ENABLE_CRUNCH_TEXTURE_COMPRESSION;ENABLE_OUT_OF_PROCESS_CRASH_HANDLER;ENABLE_CLUSTER_SYNC;ENABLE_CLUSTERINPUT;PLATFORM_UPDATES_TIME_OUTSIDE_OF_PLAYER_LOOP;GFXDEVICE_WAITFOREVENT_MESSAGEPUMP;PLATFORM_USES_EXPLICIT_MEMORY_MANAGER_INITIALIZER;PLATFORM_SUPPORTS_WAIT_FOR_PRESENTATION;PLATFORM_SUPPORTS_SPLIT_GRAPHICS_JOBS;ENABLE_MONO;NET_STANDARD_2_0;NET_STANDARD;NET_STANDARD_2_1;NETSTANDARD;NETSTANDARD2_1;DEVELOPMENT_BUILD;ENABLE_PROFILER;DEBUG;TRACE;UNITY_ASSERTIONS;ENABLE_CUSTOM_RENDER_TEXTURE;ENABLE_DIRECTOR;ENABLE_LOCALIZATION;ENABLE_SPRITES;ENABLE_TERRAIN;ENABLE_TILEMAP;ENABLE_TIMELINE;ENABLE_INPUT_SYSTEM;ENABLE_LEGACY_INPUT_MANAGER;TEXTCORE_FONT_ENGINE_1_5_OR_NEWER;TEXTCORE_TEXT_ENGINE_1_5_OR_NEWER;PHOTON_UNITY_NETWORKING;PUN_2_0_OR_NEWER;PUN_2_OR_NEWER;PUN_2_19_OR_NEWER;UNITY_POST_PROCESSING_STACK_V2;FISHNET;FISHNET_V4;UNITYMATHEMATICS;UNITYMATHEMATICS_131;UNITYMATHEMATICS_132;CSHARP_7_OR_LATER;CSHARP_7_3_OR_NEWER</DefineConstants>
+    <DefineConstants>UNITY_6000_0_49;UNITY_6000_0;UNITY_6000;UNITY_5_3_OR_NEWER;UNITY_5_4_OR_NEWER;UNITY_5_5_OR_NEWER;UNITY_5_6_OR_NEWER;UNITY_2017_1_OR_NEWER;UNITY_2017_2_OR_NEWER;UNITY_2017_3_OR_NEWER;UNITY_2017_4_OR_NEWER;UNITY_2018_1_OR_NEWER;UNITY_2018_2_OR_NEWER;UNITY_2018_3_OR_NEWER;UNITY_2018_4_OR_NEWER;UNITY_2019_1_OR_NEWER;UNITY_2019_2_OR_NEWER;UNITY_2019_3_OR_NEWER;UNITY_2019_4_OR_NEWER;UNITY_2020_1_OR_NEWER;UNITY_2020_2_OR_NEWER;UNITY_2020_3_OR_NEWER;UNITY_2021_1_OR_NEWER;UNITY_2021_2_OR_NEWER;UNITY_2021_3_OR_NEWER;UNITY_2022_1_OR_NEWER;UNITY_2022_2_OR_NEWER;UNITY_2022_3_OR_NEWER;UNITY_2023_1_OR_NEWER;UNITY_2023_2_OR_NEWER;UNITY_2023_3_OR_NEWER;UNITY_6000_0_OR_NEWER;PLATFORM_ARCH_64;UNITY_64;UNITY_INCLUDE_TESTS;ENABLE_AR;ENABLE_AUDIO;ENABLE_CACHING;ENABLE_CLOTH;ENABLE_EVENT_QUEUE;ENABLE_MICROPHONE;ENABLE_MULTIPLE_DISPLAYS;ENABLE_PHYSICS;ENABLE_TEXTURE_STREAMING;ENABLE_VIRTUALTEXTURING;ENABLE_LZMA;ENABLE_UNITYEVENTS;ENABLE_VR;ENABLE_WEBCAM;ENABLE_UNITYWEBREQUEST;ENABLE_WWW;ENABLE_CLOUD_SERVICES;ENABLE_CLOUD_SERVICES_ADS;ENABLE_CLOUD_SERVICES_USE_WEBREQUEST;ENABLE_CLOUD_SERVICES_CRASH_REPORTING;ENABLE_CLOUD_SERVICES_PURCHASING;ENABLE_CLOUD_SERVICES_ANALYTICS;ENABLE_CLOUD_SERVICES_BUILD;ENABLE_EDITOR_GAME_SERVICES;ENABLE_UNITY_GAME_SERVICES_ANALYTICS_SUPPORT;ENABLE_CLOUD_LICENSE;ENABLE_EDITOR_HUB_LICENSE;ENABLE_WEBSOCKET_CLIENT;ENABLE_GENERATE_NATIVE_PLUGINS_FOR_ASSEMBLIES_API;ENABLE_DIRECTOR_AUDIO;ENABLE_DIRECTOR_TEXTURE;ENABLE_MANAGED_JOBS;ENABLE_MANAGED_TRANSFORM_JOBS;ENABLE_MANAGED_ANIMATION_JOBS;ENABLE_MANAGED_AUDIO_JOBS;ENABLE_MANAGED_UNITYTLS;INCLUDE_DYNAMIC_GI;ENABLE_SCRIPTING_GC_WBARRIERS;PLATFORM_SUPPORTS_MONO;RENDER_SOFTWARE_CURSOR;ENABLE_MARSHALLING_TESTS;ENABLE_VIDEO;ENABLE_NAVIGATION_OFFMESHLINK_TO_NAVMESHLINK;ENABLE_ACCELERATOR_CLIENT_DEBUGGING;TEXTCORE_1_0_OR_NEWER;EDITOR_ONLY_NAVMESH_BUILDER_DEPRECATED;PLATFORM_STANDALONE_WIN;PLATFORM_STANDALONE;UNITY_STANDALONE_WIN;UNITY_STANDALONE;ENABLE_RUNTIME_GI;ENABLE_MOVIES;ENABLE_NETWORK;ENABLE_NVIDIA;ENABLE_AMD;ENABLE_CRUNCH_TEXTURE_COMPRESSION;ENABLE_OUT_OF_PROCESS_CRASH_HANDLER;ENABLE_CLUSTER_SYNC;ENABLE_CLUSTERINPUT;PLATFORM_UPDATES_TIME_OUTSIDE_OF_PLAYER_LOOP;GFXDEVICE_WAITFOREVENT_MESSAGEPUMP;PLATFORM_USES_EXPLICIT_MEMORY_MANAGER_INITIALIZER;PLATFORM_SUPPORTS_WAIT_FOR_PRESENTATION;PLATFORM_SUPPORTS_SPLIT_GRAPHICS_JOBS;ENABLE_MONO;NET_STANDARD_2_0;NET_STANDARD;NET_STANDARD_2_1;NETSTANDARD;NETSTANDARD2_1;ENABLE_CUSTOM_RENDER_TEXTURE;ENABLE_DIRECTOR;ENABLE_LOCALIZATION;ENABLE_SPRITES;ENABLE_TERRAIN;ENABLE_TILEMAP;ENABLE_TIMELINE;ENABLE_INPUT_SYSTEM;ENABLE_LEGACY_INPUT_MANAGER;TEXTCORE_FONT_ENGINE_1_5_OR_NEWER;TEXTCORE_TEXT_ENGINE_1_5_OR_NEWER;PHOTON_UNITY_NETWORKING;PUN_2_0_OR_NEWER;PUN_2_OR_NEWER;PUN_2_19_OR_NEWER;UNITY_POST_PROCESSING_STACK_V2;FISHNET;FISHNET_V4;UNITYMATHEMATICS;UNITYMATHEMATICS_131;UNITYMATHEMATICS_132;CSHARP_7_OR_LATER;CSHARP_7_3_OR_NEWER</DefineConstants>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -59,9 +59,10 @@
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.0.49f1\Editor\Data\Tools\Unity.SourceGenerators\Unity.SourceGenerators.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.0.49f1\Editor\Data\Tools\Unity.SourceGenerators\Unity.Properties.SourceGenerator.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.0.49f1\Editor\Data\Tools\Unity.SourceGenerators\Unity.UIToolkit.SourceGenerator.dll" />
-    <Analyzer Include="D:\Projects\personal\Fate\Assets\FishNet\Runtime\Plugins\CodeAnalysis\FishNet.CodeAnalysis.Analyzers.dll" />
+    <Analyzer Include="D:\Projects\personal\Fate\Fate\Assets\FishNet\Runtime\Plugins\CodeAnalysis\FishNet.CodeAnalysis.Analyzers.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\FishNet\Runtime\Generated\Component\TickSmoothing\TransformTickSmoother.cs" />
     <Compile Include="Assets\FishNet\Runtime\Transporting\Channels.cs" />
     <Compile Include="Assets\FishNet\Runtime\Utility\Performance\DefaultObjectPool.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\Synchronizing\SyncHashSetOperation.cs" />
@@ -75,7 +76,6 @@
     <Compile Include="Assets\FishNet\Runtime\Managing\Object\ObjectSpawnType.cs" />
     <Compile Include="Assets\FishNet\Runtime\Transporting\Transports\Tugboat\LiteNetLib\NetConstants.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\NetworkBehaviour\SyncTypeWriteType.cs" />
-    <Compile Include="Assets\FishNet\Runtime\Utility\AdaptiveInterpolationType.cs" />
     <Compile Include="Assets\FishNet\Runtime\Transporting\Transports\Tugboat\LiteNetLib\NetDebug.cs" />
     <Compile Include="Assets\FishNet\Runtime\Utility\Performance\Transforms.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Observing\ObserverManager.cs" />
@@ -107,7 +107,6 @@
     <Compile Include="Assets\FishNet\Runtime\Observing\HostVisibilityUpdateTypes.cs" />
     <Compile Include="Assets\FishNet\Runtime\Generated\Component\TickSmoothing\Editor\MovementSettingsDrawer.Threaded.cs" />
     <Compile Include="Assets\FishNet\Runtime\Generated\Component\NetworkTransform\SynchronizedProperty.cs" />
-    <Compile Include="Assets\FishNet\Runtime\Utility\LocalTransformTickSmoother.cs" />
     <Compile Include="Assets\FishNet\Runtime\Serializing\UnityMathmatics\Serializers.UnityMathmaticsDouble.cs" />
     <Compile Include="Assets\FishNet\Runtime\Serializing\WriterStatics.cs" />
     <Compile Include="Assets\FishNet\Runtime\Observing\Conditions\DistanceCondition.cs" />
@@ -119,7 +118,6 @@
     <Compile Include="Assets\FishNet\Runtime\Managing\Statistic\Types.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\NetworkBehaviour\NetworkBehaviour.SyncTypes.cs" />
     <Compile Include="Assets\FishNet\Runtime\Transporting\Transports\Tugboat\LiteNetLib\NetManager.PacketPool.cs" />
-    <Compile Include="Assets\FishNet\Runtime\Editor\NetworkProfiler\Types.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\NetworkObject\NetworkObject.RpcLinks.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Object\PrefabObjects\SinglePrefabObjects.cs" />
     <Compile Include="Assets\FishNet\Runtime\Transporting\Transports\Multipass\Multipass.cs" />
@@ -127,7 +125,6 @@
     <Compile Include="Assets\FishNet\Runtime\Managing\Utility\Utility.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\NetworkObject\NetworkObject.cs" />
     <Compile Include="Assets\FishNet\Runtime\Generated\Component\TakeOwnership\PredictedSpawn.cs" />
-    <Compile Include="Assets\FishNet\Runtime\Utility\TransformTickSmoother.cs" />
     <Compile Include="Assets\FishNet\Runtime\Editor\Configuring\SettingsProvider.cs" />
     <Compile Include="Assets\FishNet\Runtime\Observing\ObserverCondition.cs" />
     <Compile Include="Assets\FishNet\Runtime\Connection\NetworkConnection.Prediction.cs" />
@@ -145,6 +142,7 @@
     <Compile Include="Assets\FishNet\Runtime\Transporting\Transports\Tugboat\LiteNetLib\ReliableChannel.cs" />
     <Compile Include="Assets\FishNet\Runtime\Generated\Component\TickSmoothing\TickSmootherController.cs" />
     <Compile Include="Assets\FishNet\Runtime\Serializing\ReaderPool.cs" />
+    <Compile Include="Assets\FishNet\Runtime\Editor\NetworkProfiler\PacketGroup.cs" />
     <Compile Include="Assets\FishNet\Runtime\Connection\NetworkConnection.Observers.cs" />
     <Compile Include="Assets\FishNet\Runtime\Observing\Conditions\GridCondition\HashGrid.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Server\ServerManager.Broadcast.cs" />
@@ -212,6 +210,7 @@
     <Compile Include="Assets\FishNet\Runtime\Object\NetworkBehaviour\NetworkBehaviour.cs" />
     <Compile Include="Assets\FishNet\Runtime\Transporting\Transports\Tugboat\LiteNetLib\NetManager.HashSet.cs" />
     <Compile Include="Assets\FishNet\Runtime\Generated\Component\Prediction\NetworkCollision.cs" />
+    <Compile Include="Assets\FishNet\Runtime\Generated\Component\TickSmoothing\SnappedAxes.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\Synchronizing\SyncHashset.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\RemoteTimeoutType.cs" />
     <Compile Include="Assets\FishNet\Runtime\Serializing\AutoPackType.cs" />
@@ -235,6 +234,7 @@
     <Compile Include="Assets\FishNet\Runtime\Utility\Performance\ByteArrayPool.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\Helping\RpcType.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\NetworkBehaviour\NetworkBehaviour.RPCLinks.cs" />
+    <Compile Include="Assets\FishNet\Runtime\Utility\PrimeNumberFinder.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Object\SpawnParentType.cs" />
     <Compile Include="Assets\FishNet\Runtime\Editor\Constants.cs" />
     <Compile Include="Assets\FishNet\Runtime\Transporting\NetworkWriterLoop.cs" />
@@ -242,6 +242,8 @@
     <Compile Include="Assets\FishNet\Runtime\Managing\Statistic\StatisticsManager.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\NetworkManager.Logging.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Prediction\StateOrder.cs" />
+    <Compile Include="Assets\FishNet\Runtime\Editor\NetworkProfiler\ProfiledTickData.cs" />
+    <Compile Include="Assets\FishNet\Runtime\Managing\Observing\ObserverManager.LevelOfDetail.cs" />
     <Compile Include="Assets\FishNet\Runtime\Generated\Component\TickSmoothing\TickSmootherController.Threaded.cs" />
     <Compile Include="Assets\FishNet\Runtime\Generated\Component\Spawning\PlayerSpawner.cs" />
     <Compile Include="Assets\FishNet\Runtime\Plugins\ColliderRollback\Scripts\ColliderSnapshot.Threaded.cs" />
@@ -253,6 +255,7 @@
     <Compile Include="Assets\FishNet\Runtime\Managing\Transporting\TransportManager.QOL.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Server\ClientConnectionBroadcast.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Scened\SceneLookupData.cs" />
+    <Compile Include="Assets\FishNet\Runtime\Editor\NetworkProfiler\BidirectionNetworkTraffic.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Server\Object\ServerObjects.Observers.cs" />
     <Compile Include="Assets\FishNet\Runtime\Serializing\ReaderExtensions.cs" />
     <Compile Include="Assets\FishNet\Runtime\Editor\Configuring\DelayedEditorTasks.cs" />
@@ -260,6 +263,7 @@
     <Compile Include="Assets\FishNet\Runtime\Managing\Object\PrefabObjects\PrefabObjects.cs" />
     <Compile Include="Assets\FishNet\Runtime\Editor\NewNetworkBehaviour\SettingsProvider.cs" />
     <Compile Include="Assets\FishNet\Runtime\Generated\Component\Prediction\OfflineRigidbody.cs" />
+    <Compile Include="Assets\FishNet\Runtime\Editor\NetworkProfiler\NetworkTraffic.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\NetworkBehaviour\Attributes.cs" />
     <Compile Include="Assets\FishNet\Runtime\Plugins\Yak\Core\CommonSocket.cs" />
     <Compile Include="Assets\FishNet\Runtime\Serializing\DeltaSerializerOption.cs" />
@@ -271,7 +275,6 @@
     <Compile Include="Assets\FishNet\Runtime\Transporting\Transports\Tugboat\LiteNetLib\NetUtils.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Scened\LoadUnloadDatas\ReplaceOption.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\NetworkObject\NetworkObject.SyncTypes.cs" />
-    <Compile Include="Assets\FishNet\Runtime\Utility\SnappedAxes.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Editor\NetworkManagerEditor.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Server\ServerManager.cs" />
     <Compile Include="Assets\FishNet\Runtime\Generated\Component\Prediction\NetworkTrigger.cs" />
@@ -310,6 +313,7 @@
     <Compile Include="Assets\FishNet\Runtime\Generated\Component\Prediction\NetworkCollider.cs" />
     <Compile Include="Assets\FishNet\Runtime\Serializing\Writer.cs" />
     <Compile Include="Assets\FishNet\Runtime\Observing\Conditions\MatchCondition.cs" />
+    <Compile Include="Assets\FishNet\Runtime\Managing\Observing\LevelOfDetail.cs" />
     <Compile Include="Assets\FishNet\Runtime\Transporting\Transports\Tugboat\LiteNetLib\NetManager.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\NetworkBehaviour\RpcLinkType.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\NetworkBehaviour\NetworkBehaviour.RPCs.cs" />
@@ -318,7 +322,6 @@
     <Compile Include="Assets\FishNet\Runtime\Object\Prediction\ReplicateDataContainer.cs" />
     <Compile Include="Assets\FishNet\Runtime\Connection\EstimatedTick.cs" />
     <Compile Include="Assets\FishNet\Runtime\Transporting\Transports\Tugboat\LiteNetLib\Utils\FastBitConverter.cs" />
-    <Compile Include="Assets\FishNet\Runtime\Utility\AdaptiveLocalTransformSmoother.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Statistic\NetworkTrafficStatistics.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\NetworkManager.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\ChangedTransformProperties.cs" />
@@ -361,6 +364,7 @@
     <Compile Include="Assets\FishNet\Runtime\Object\Synchronizing\WritePermissions.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Client\ClientManager.cs" />
     <Compile Include="Assets\FishNet\Runtime\Transporting\Transports\Tugboat\Editor\TugboatEditor.cs" />
+    <Compile Include="Assets\FishNet\Runtime\Object\NetworkObject\NetworkObject.LevelOfDetail.cs" />
     <Compile Include="Assets\FishNet\Runtime\Serializing\UnityMathmatics\Serializers.UnityMathmaticsUInt.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Server\KickReasons.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Logging\LoggingType.cs" />
@@ -381,6 +385,7 @@
     <Compile Include="Assets\FishNet\Runtime\Managing\Timing\TimeManager.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\Synchronizing\MissingObjectPacketLength.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\NetworkBehaviour\EmptyNetworkBehaviour.cs" />
+    <Compile Include="Assets\FishNet\Runtime\Editor\NetworkProfiler\Packet.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Server\ServerManager.QOL.cs" />
     <Compile Include="Assets\FishNet\Runtime\Utility\Constants.cs" />
     <Compile Include="Assets\FishNet\Runtime\Utility\Extension\Transforms.cs" />
@@ -415,6 +420,7 @@
     <Compile Include="Assets\FishNet\Runtime\Generated\Component\Utility\DefaultScene.cs" />
     <Compile Include="Assets\FishNet\Runtime\Serializing\ReaderStatics.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\Prediction\LocalReconcile.cs" />
+    <Compile Include="Assets\FishNet\Runtime\Object\Prediction\LocalTransformTickSmoother.cs" />
     <Compile Include="Assets\FishNet\Runtime\Transporting\Transports\Tugboat\LiteNetLib\Utils\NetPacketProcessor.cs" />
     <Compile Include="Assets\FishNet\Runtime\Object\Synchronizing\ReadPermissions.cs" />
     <Compile Include="Assets\FishNet\Runtime\Managing\Client\Object\ClientObjects.RpcLinks.cs" />

@@ -66,3 +66,4 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   dontDestroyOnLoad: 0
   mainMenuBundle: {fileID: 11400000, guid: 133afac8f0bccfb23643a9acaf8f67da, type: 2}
+  contentCatalog: {fileID: 11400000, guid: e93b104375304e77accfe8219331bb89, type: 2}

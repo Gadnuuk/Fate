@@ -44,10 +44,48 @@ namespace Fate.Systems.Game
         /// <summary>True for the manager's single global controller (<see cref="OwnerPlayerId"/> is null).</summary>
         public bool IsGlobalController => !OwnerPlayerId.HasValue;
 
+        /// <summary>
+        /// The context this controller would filter through on its own - set by possession (see
+        /// <see cref="Possess"/>). Temporarily superseded while a context override is active (see
+        /// <see cref="SetContextOverride"/>); setting it during an override takes effect once the
+        /// override is cleared.
+        /// </summary>
         public InputContext ActiveContext
         {
             get => activeContext;
             set => activeContext = value;
+        }
+
+        private bool _hasContextOverride;
+        private InputContext _contextOverride;
+
+        /// <summary>The context this controller uses while it isn't driving a pawn - whatever was configured on the prefab. Restored by <see cref="Unpossess"/>.</summary>
+        private InputContext _unpossessedContext;
+
+        /// <summary>True while <see cref="SetContextOverride"/> is in effect.</summary>
+        public bool HasContextOverride => _hasContextOverride;
+
+        /// <summary>The context input is actually filtered through right now: the override if one is set, otherwise <see cref="ActiveContext"/>.</summary>
+        public InputContext EffectiveContext => _hasContextOverride ? _contextOverride : activeContext;
+
+        /// <summary>
+        /// Temporarily filters input through <paramref name="context"/> instead of
+        /// <see cref="ActiveContext"/> - e.g. the player menu switching its owner to the menu
+        /// context, or blocking every other local player while paused. Pass null to block all
+        /// input. Possession keeps updating <see cref="ActiveContext"/> underneath, so clearing
+        /// the override always lands on the right context.
+        /// </summary>
+        public void SetContextOverride(InputContext context)
+        {
+            _hasContextOverride = true;
+            _contextOverride = context;
+        }
+
+        /// <summary>Removes the override set by <see cref="SetContextOverride"/>, returning to <see cref="ActiveContext"/>.</summary>
+        public void ClearContextOverride()
+        {
+            _hasContextOverride = false;
+            _contextOverride = null;
         }
 
         /// <summary>The single device this controller listens to, or null to accept input from any device.</summary>
@@ -64,6 +102,8 @@ namespace Fate.Systems.Game
 
         private void Awake()
         {
+            _unpossessedContext = activeContext;
+
             if (inputManager == null)
                 inputManager = FindFirstObjectByType<InputManager>();
         }
@@ -115,7 +155,12 @@ namespace Fate.Systems.Game
             pawn.Unpossess();
         }
 
-        /// <summary>Takes possession of <paramref name="pawn"/>, releasing whatever this controller currently possesses first.</summary>
+        /// <summary>
+        /// Takes possession of <paramref name="pawn"/>, releasing whatever this controller currently
+        /// possesses first, and switches <see cref="ActiveContext"/> to the pawn's own
+        /// <see cref="Pawn.InputContext"/> (or <see cref="PlayerControllerManager.DefaultGameplayContext"/>
+        /// if the pawn doesn't set one) - the pawn decides which actions matter while driving it.
+        /// </summary>
         public void Possess(Pawn pawn)
         {
             if (PossessedPawn == pawn)
@@ -124,18 +169,31 @@ namespace Fate.Systems.Game
             Unpossess();
 
             PossessedPawn = pawn;
+            ActiveContext = pawn.InputContext != null
+                ? pawn.InputContext
+                : PlayerControllerManager.Instance.DefaultGameplayContext;
             pawn.Possess(this);
         }
 
-        /// <summary>Releases the currently possessed pawn, if any.</summary>
+        /// <summary>
+        /// Releases the currently possessed pawn, if any, and returns <see cref="ActiveContext"/> to
+        /// the controller's unpossessed context, so the pawn's context (e.g. a locked cursor)
+        /// doesn't follow the player back into menus.
+        /// </summary>
         public void Unpossess()
         {
-            if (PossessedPawn == null)
+            Pawn pawn = PossessedPawn;
+
+            // ReferenceEquals, not ==: a pawn destroyed out from under us (e.g. its scene unloaded)
+            // compares equal to null, but this controller still needs its context reset.
+            if (ReferenceEquals(pawn, null))
                 return;
 
-            Pawn pawn = PossessedPawn;
             PossessedPawn = null;
-            pawn.Unpossess();
+            ActiveContext = _unpossessedContext;
+
+            if (pawn != null)
+                pawn.Unpossess();
         }
 
         /// <summary>Whether this action is currently held. Always false for actions outside the active context.</summary>
@@ -174,7 +232,11 @@ namespace Fate.Systems.Game
             return inputManager.GetAxis(action, device);
         }
 
-        private bool IsInContext(InputAction action) => activeContext != null && activeContext.Contains(action);
+        private bool IsInContext(InputAction action)
+        {
+            InputContext context = EffectiveContext;
+            return context != null && context.Contains(action);
+        }
 
         private bool MatchesTargetDevice(InputDevice device) => !TargetDevice.HasValue || TargetDevice.Value == device;
 

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Fate.Systems.Content;
 using Fate.Systems.Game;
+using Fate.Systems.InputActions;
 using Fate.Systems.Player;
 using Fate.Systems.PlayerConfig;
 using UnityEngine;
@@ -47,10 +48,10 @@ namespace Fate.Systems.MainMenu
         private Button _addProfileButton;
         private Button _createProfileButton;
         private Button _loginCancelButton;
-        private Button _modeQuickPlayButton;
-        private Button _modeCustomMatchButton;
-        private Button _hostButton;
-        private Button _joinPartyButton;
+        //private Button _modeQuickPlayButton;
+        //private Button _modeCustomMatchButton;
+        private Button _playButton;
+        //private Button _joinPartyButton;
         private Button _configureControllersButton;
         private Button _optionsButton;
         private Button _creditsButton;
@@ -75,10 +76,10 @@ namespace Fate.Systems.MainMenu
             _addProfileButton = root.Q<Button>("add-profile-button");
             _createProfileButton = root.Q<Button>("create-profile-button");
             _loginCancelButton = root.Q<Button>("login-cancel-button");
-            _modeQuickPlayButton = root.Q<Button>("mode-quickplay-button");
-            _modeCustomMatchButton = root.Q<Button>("mode-custommatch-button");
-            _hostButton = root.Q<Button>("mode-host-button");
-            _joinPartyButton = root.Q<Button>("mode-join-button");
+            //_modeQuickPlayButton = root.Q<Button>("mode-quickplay-button");
+            //_modeCustomMatchButton = root.Q<Button>("mode-custommatch-button");
+            _playButton = root.Q<Button>("play-button");
+            //_joinPartyButton = root.Q<Button>("mode-join-button");
             _configureControllersButton = root.Q<Button>("configure-controllers-button");
             _optionsButton = root.Q<Button>("options-button");
             _creditsButton = root.Q<Button>("credits-button");
@@ -89,12 +90,12 @@ namespace Fate.Systems.MainMenu
         {
             _joinButton.clicked += OnJoinClicked;
             _addProfileButton.clicked += OnAddProfileClicked;
-            _createProfileButton.clicked += OnCreateProfileClicked;
+            _createProfileButton.RegisterCallback<ClickEvent>(OnCreateProfileClicked);
             _loginCancelButton.clicked += OnLoginCancelClicked;
-            _modeQuickPlayButton.clicked += () => Debug.Log("Quick Play - not yet implemented.");
-            _modeCustomMatchButton.clicked += () => Debug.Log("Custom Match - not yet implemented.");
-            _hostButton.clicked += OnHostClicked;
-            _joinPartyButton.clicked += () => Debug.Log("Join - not yet implemented.");
+            //_modeQuickPlayButton.clicked += () => Debug.Log("Quick Play - not yet implemented.");
+            //_modeCustomMatchButton.clicked += () => Debug.Log("Custom Match - not yet implemented.");
+            _playButton.clicked += OnPlayClicked;
+            //_joinPartyButton.clicked += () => Debug.Log("Join - not yet implemented.");
             _configureControllersButton.clicked += OnConfigureControllersClicked;
             _optionsButton.clicked += () => Debug.Log("Options - not yet implemented.");
             _creditsButton.clicked += () => Debug.Log("Credits - not yet implemented.");
@@ -123,9 +124,9 @@ namespace Fate.Systems.MainMenu
         {
             _joinButton.clicked -= OnJoinClicked;
             _addProfileButton.clicked -= OnAddProfileClicked;
-            _createProfileButton.clicked -= OnCreateProfileClicked;
+            _createProfileButton.UnregisterCallback<ClickEvent>(OnCreateProfileClicked);
             _loginCancelButton.clicked -= OnLoginCancelClicked;
-            _hostButton.clicked -= OnHostClicked;
+            _playButton.clicked -= OnPlayClicked;
             _configureControllersButton.clicked -= OnConfigureControllersClicked;
 
             if (_configWindow != null)
@@ -186,12 +187,12 @@ namespace Fate.Systems.MainMenu
         // restore it later the way OnConfigureControllersClicked does for the (same-scene) config
         // window; returning to the main menu is just another ContentSceneManager.LoadBundle call,
         // made by LobbyUIController.OnBackClicked.
-        private void OnHostClicked()
+        private void OnPlayClicked()
         {
             ContentSceneManager.LoadBundle(lobbyBundle);
         }
 
-        private void OnCreateProfileClicked()
+        private void OnCreateProfileClicked(ClickEvent evt)
         {
             string displayName = _newProfileNameField.value?.Trim();
             if (string.IsNullOrEmpty(displayName))
@@ -202,7 +203,7 @@ namespace Fate.Systems.MainMenu
 
             PlayerProfile profile = _profileManager.CreateProfile(displayName);
             _newProfileNameField.value = string.Empty;
-            LoginProfile(profile);
+            LoginProfile(profile, evt.pointerType == UnityEngine.UIElements.PointerType.mouse);
         }
 
         private void RefreshProfileSelectList()
@@ -214,15 +215,29 @@ namespace Fate.Systems.MainMenu
 
             foreach (PlayerProfile profile in selectable)
             {
-                var button = new Button(() => LoginProfile(profile)) { text = profile.PlayerId.Tag };
+                var button = new Button { text = profile.PlayerId.Tag };
                 button.AddToClassList("menu-button");
+                button.RegisterCallback<ClickEvent>(evt => LoginProfile(profile, evt.pointerType == UnityEngine.UIElements.PointerType.mouse));
                 _profileSelectList.Add(button);
             }
         }
 
-        private void LoginProfile(PlayerProfile profile)
+        // viaMouse comes from the ClickEvent that triggered this login (see RefreshProfileSelectList/
+        // OnCreateProfileClicked) rather than Button.clicked, since clicked also fires for keyboard/
+        // gamepad Submit and can't tell devices apart.
+        //
+        // A mouse click means the player skipped PlayerControllerConfigWindow's device-claim screen
+        // entirely, so - for the mandatory first login only, not a second/third profile added later
+        // via OnAddProfileClicked - default them onto a keyboard-bound PlayerController so Host/Join
+        // work immediately without forcing a trip through that screen. Still just a starting point:
+        // opening Configure Controllers and confirming a different layout despawns and replaces every
+        // per-player controller as normal (see PlayerControllerConfigWindow.OnConfirmClicked).
+        private void LoginProfile(PlayerProfile profile, bool viaMouse)
         {
             _profileManager.LogIn(profile);
+
+            if (viaMouse && _isFirstLogin && !PlayerControllerManager.Instance.TryGetController(profile.PlayerId, out _))
+                PlayerControllerManager.Instance.SpawnController(profile.PlayerId, InputDevice.Keyboard);
 
             RefreshProfileList();
             SetVisible(_loginScreen, false);

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<engine:UXML
+    xmlns:engine="UnityEngine.UIElements"
+    xmlns:editor="UnityEditor.UIElements"
+    xsi:noNamespaceSchemaLocation="../../../../../UIElementsSchema/UnityEngine.UIElements.xsd"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+>
+    <engine:Style src="PlayerHud.uss" />
+
+    <!-- PlayerHudManager adds one .player-hud child per local player, sized to that player's viewport. -->
+    <engine:VisualElement name="player-hud-root" class="player-hud-root" picking-mode="Ignore" />
+</engine:UXML>

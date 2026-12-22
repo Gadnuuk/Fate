@@ -374,6 +374,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isGlobal: 0
+  inputContext: {fileID: 11400000, guid: 203fe595ffc4d6e42a369aa33e350b77, type: 2}
 --- !u!114 &6339991486231094855
 MonoBehaviour:
   m_ObjectHideFlags: 0

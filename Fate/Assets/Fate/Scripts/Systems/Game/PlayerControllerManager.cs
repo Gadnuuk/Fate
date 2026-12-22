@@ -29,7 +29,7 @@ namespace Fate.Systems.Game
         [SerializeField]
         private InputContext globalControllerContext;
 
-        [Tooltip("Switched to on a per-player controller's ActiveContext by PawnNetworkBridge once it possesses that controller with a spawned networked pawn - see PawnNetworkBridge.OnStartClient.")]
+        [Tooltip("Fallback context a per-player controller switches to when it possesses a pawn whose own Pawn.InputContext is empty - see PlayerController.Possess.")]
         [SerializeField]
         private InputContext gameplayContext;
 
@@ -62,11 +62,24 @@ namespace Fate.Systems.Game
             }
         }
 
+        /// <summary>
+        /// Raised when any per-player controller (never the global one) relays a press - lets
+        /// screen-level systems like the player menu react to "player N pressed Menu" without
+        /// tracking controller spawns/despawns themselves.
+        /// </summary>
+        public event Action<PlayerController, InputAction> ControllerActionPressed;
+
+        /// <summary>Raised when the set of per-player controllers or the split-screen layout changes - anything that sizes UI to <see cref="GetCameraFor"/> viewports (e.g. the HUD) should re-layout.</summary>
+        public event Action LayoutChanged;
+
+        // Uses the _globalController field, not GlobalController, so this never spawns it.
+        private void LateUpdate() => CursorController.Apply(_activeControllers, _globalController);
+
         /// <summary>Every currently spawned per-player controller (excludes <see cref="GlobalController"/>).</summary>
         public IReadOnlyList<PlayerController> ActiveControllers => _activeControllers;
 
-        /// <summary>The <see cref="InputContext"/> a per-player controller should switch to once it possesses a spawned networked pawn - see <see cref="PawnNetworkBridge.OnStartClient"/>.</summary>
-        public InputContext GameplayContext => gameplayContext;
+        /// <summary>Fallback <see cref="InputContext"/> for a possessed pawn that doesn't specify its own <see cref="Pawn.InputContext"/> - see <see cref="PlayerController.Possess"/>.</summary>
+        public InputContext DefaultGameplayContext => gameplayContext;
 
         /// <summary>Spawns a <see cref="PlayerController"/> bound to <paramref name="playerId"/> and <paramref name="device"/>.</summary>
         public PlayerController SpawnController(PlayerId playerId, InputDevice device)
@@ -74,6 +87,8 @@ namespace Fate.Systems.Game
             PlayerController controller = SpawnControllerInternal(playerId, device);
             _activeControllers.Add(controller);
             _controllersByPlayerId[playerId] = controller;
+            controller.ActionPressed += action => ControllerActionPressed?.Invoke(controller, action);
+            LayoutChanged?.Invoke();
             return controller;
         }
 
@@ -110,6 +125,7 @@ namespace Fate.Systems.Game
 
             _activeControllers.Clear();
             _controllersByPlayerId.Clear();
+            LayoutChanged?.Invoke();
         }
 
         private PlayerController SpawnControllerInternal(PlayerId? ownerPlayerId, InputDevice? targetDevice)
@@ -182,6 +198,7 @@ namespace Fate.Systems.Game
 
             mainCamera.gameObject.SetActive(false);
             _isSplitScreenEnabled = true;
+            LayoutChanged?.Invoke();
         }
 
         /// <summary>Destroys every spawned split-screen camera and re-activates <see cref="mainCamera"/>.</summary>
@@ -196,6 +213,7 @@ namespace Fate.Systems.Game
             _splitScreenCameras.Clear();
             _isSplitScreenEnabled = false;
             mainCamera.gameObject.SetActive(true);
+            LayoutChanged?.Invoke();
         }
     }
 }
