@@ -6,6 +6,20 @@ namespace Fate.Systems.Game
     /// </summary>
     public class Pawn : MonoBehaviour
     {
+        [Tooltip("Player-facing name for this pawn, shown in UI such as the lobby's pawn picker. Leave empty to fall back to a name derived from the prefab.")]
+        [SerializeField]
+        private string displayName;
+
+        [Tooltip("Whether players can pick this pawn in the lobby (see PawnCatalog). Turn off to hide a work-in-progress pawn without moving or deleting it.")]
+        [SerializeField]
+        private bool listedInCatalog = true;
+
+        /// <summary>The friendly name set on this pawn, or empty if none - see <see cref="PawnCatalog.Entry.DisplayName"/> for the name with fallback.</summary>
+        public string DisplayName => displayName;
+
+        /// <summary>Whether <see cref="PawnCatalog"/> offers this pawn for selection.</summary>
+        public bool ListedInCatalog => listedInCatalog;
+
         [SerializeField]
         private bool isGlobal = false;
         public bool IsGlobal{ get => isGlobal; set => isGlobal = value;}

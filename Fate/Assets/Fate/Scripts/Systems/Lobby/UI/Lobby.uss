@@ -114,7 +114,28 @@
 }
 
 .player-entry {
+    flex-direction: row;
+    justify-content: space-between;
     padding: 2px 4px 2px 12px;
+}
+
+.player-entry__pawn {
+    color: var(--fate-text-muted);
+}
+
+/* ---------- Pawn select: one dropdown per local player, in both host and join panels ---------- */
+
+.pawn-select__header {
+    margin-top: 16px;
+    margin-bottom: 4px;
+}
+
+.pawn-select {
+    margin-bottom: 12px;
+}
+
+.pawn-select__empty {
+    color: var(--fate-text-muted);
 }
 
 /* ---------- Right panel: game setup ---------- */

@@ -11,6 +11,12 @@ namespace Fate.Systems.Player
     {
         public PlayerId PlayerId;
 
+        /// <summary>
+        /// The pawn this player last picked in the lobby (a <c>PawnCatalog</c> id). Empty means
+        /// "no preference" - the GameMode's default pawn is used.
+        /// </summary>
+        public string PawnId;
+
         public PlayerProfile()
         {
         }

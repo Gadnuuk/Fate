@@ -11,7 +11,11 @@ namespace Fate.Systems.InputActions
     /// 1-4 independently), firing <see cref="ActionPressed"/>/<see cref="ActionReleased"/> with
     /// the device that triggered the transition. Knows nothing about contexts, possession, or
     /// which device a player cares about - <c>PlayerController</c> filters that.
+    ///
+    /// Runs before ordinary scripts so every consumer sees this frame's state, and press/release
+    /// events fire before the Updates that check for them.
     /// </summary>
+    [DefaultExecutionOrder(-100)]
     public class InputManager : MonoBehaviour
     {
         private static readonly InputDevice[] AllDevices =
@@ -153,7 +157,7 @@ namespace Fate.Systems.InputActions
             return false;
         }
 
-        /// <summary>The current value (-1..1, or beyond if scaled - see <see cref="SetAxisScale"/>) of an axis action. If <paramref name="device"/> is null, returns the value from whichever device is driven furthest from zero.</summary>
+        /// <summary>The current value (-1..1, or beyond if scaled - see <see cref="SetAxisScale"/> - or driven by the mouse, which isn't clamped) of an axis action. If <paramref name="device"/> is null, returns the value from whichever device is driven furthest from zero.</summary>
         public float GetAxis(InputAction action, InputDevice? device = null)
         {
             if (device.HasValue)
@@ -206,17 +210,34 @@ namespace Fate.Systems.InputActions
         private static bool ReadGamepadButton(InputDefinition definition, int gamepadIndex) =>
             GamepadInputMap.IsButtonHeld(definition.GamepadButton, gamepadIndex);
 
+        /// <summary>
+        /// Frame rate the mouse contribution is normalised against - see <see cref="ReadKeyboardAxis"/>.
+        /// </summary>
+        private const float MouseReferenceFrameRate = 60f;
+
+        /// <summary>
+        /// Keys give -1..1. The mouse adds its delta converted to a *rate*: consumers treat axis
+        /// values as "fraction of full speed" and multiply by speed * deltaTime, so the delta is
+        /// divided by this frame's duration (normalised so one 60 fps frame reads the same as
+        /// before). That keeps mouse look the same at any frame rate. The mouse part is not
+        /// clamped - a fast flick reads well past 1, like a real mouse should - only the keys are.
+        /// </summary>
         private static float ReadKeyboardAxis(InputDefinition definition)
         {
-            float value = 0f;
+            float keys = 0f;
             if (definition.KeyboardPositive != KeyCode.None && Input.GetKey(definition.KeyboardPositive))
-                value += 1f;
+                keys += 1f;
             if (definition.KeyboardNegative != KeyCode.None && Input.GetKey(definition.KeyboardNegative))
-                value -= 1f;
+                keys -= 1f;
 
-            value += ReadMouseAxis(definition.MouseAxis) * definition.MouseSensitivity;
+            float mouse = 0f;
+            if (definition.MouseAxis != MouseAxis.None)
+            {
+                float frameSeconds = Mathf.Max(Time.unscaledDeltaTime, 0.0001f);
+                mouse = ReadMouseAxis(definition.MouseAxis) * definition.MouseSensitivity / (frameSeconds * MouseReferenceFrameRate);
+            }
 
-            return Mathf.Clamp(value, -1f, 1f);
+            return Mathf.Clamp(keys, -1f, 1f) + mouse;
         }
 
         private static float ReadMouseAxis(MouseAxis axis) => axis switch

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using Fate.Systems.Content;
+using Fate.Systems.Game;
+using Fate.Systems.Player;
 using Fate.Systems.Utilities;
 using FishNet;
 using FishNet.Connection;
@@ -28,6 +30,13 @@ namespace Fate.Systems.Lobby
     /// Lives in its own "lobby" content scene, loaded/unloaded as a <see cref="ContentBundle"/> by
     /// <see cref="ContentSceneManager"/> - e.g. when Play is clicked in the main menu. Loading and
     /// unloading the scene is what shows/hides this screen; there's no explicit Show()/Hide() here.
+    ///
+    /// Both host-panel and join-panel also carry a pawn picker (one dropdown per logged-in local
+    /// player, see <see cref="RefreshPawnSelectors"/>). The pick is saved on the player's
+    /// <see cref="PlayerProfile"/>, sent with the connection's identity, and re-sent whenever it
+    /// changes while connected (<see cref="SessionManager.ResendLocalIdentity"/>), so the host's
+    /// roster - and the GameMode that spawns from it - always has each player's latest choice.
+    ///
     /// Mode select's own Back button loads <see cref="mainMenuBundle"/>; the host/join panels'
     /// Back buttons stop hosting/leave (if active) and return to mode select instead.
     /// </summary>
@@ -57,6 +66,7 @@ namespace Fate.Systems.Lobby
         private Button _startGameButton;
         private Button _hostBackButton;
         private DropdownField _contentBundleDropdown;
+        private VisualElement _hostPawnSelect;
 
         // Join panel
         private TextField _joinIpField;
@@ -65,6 +75,7 @@ namespace Fate.Systems.Lobby
         private Button _joinButton;
         private Button _leaveButton;
         private Button _joinBackButton;
+        private VisualElement _joinPawnSelect;
 
         private readonly List<ContentBundle> _availableBundles = new();
 
@@ -100,6 +111,7 @@ namespace Fate.Systems.Lobby
             _startGameButton = _root.Q<Button>("start-game-button");
             _hostBackButton = _root.Q<Button>("host-back-button");
             _contentBundleDropdown = _root.Q<DropdownField>("content-bundle-dropdown");
+            _hostPawnSelect = _root.Q("host-pawn-select");
 
             _joinIpField = _root.Q<TextField>("join-ip-field");
             _joinStatusLabel = _root.Q<Label>("join-status-label");
@@ -107,6 +119,7 @@ namespace Fate.Systems.Lobby
             _joinButton = _root.Q<Button>("join-button");
             _leaveButton = _root.Q<Button>("leave-button");
             _joinBackButton = _root.Q<Button>("join-back-button");
+            _joinPawnSelect = _root.Q("join-pawn-select");
         }
 
         private void OnEnable()
@@ -201,6 +214,7 @@ namespace Fate.Systems.Lobby
             SetVisible(_modeSelectPanel, false);
             SetVisible(_hostPanel, true);
             SetVisible(_joinPanel, false);
+            RefreshPawnSelectors();
         }
 
         private void ShowJoinPanel()
@@ -208,6 +222,7 @@ namespace Fate.Systems.Lobby
             SetVisible(_modeSelectPanel, false);
             SetVisible(_hostPanel, false);
             SetVisible(_joinPanel, true);
+            RefreshPawnSelectors();
 
             if (!_isJoined)
             {
@@ -322,9 +337,16 @@ namespace Fate.Systems.Lobby
 
             foreach (LocalPlayerEntry entry in roster.LocalPlayers)
             {
-                var playerLabel = new Label(entry.DisplayName);
-                playerLabel.AddToClassList("player-entry");
-                group.Add(playerLabel);
+                var row = new VisualElement();
+                row.AddToClassList("player-entry");
+
+                row.Add(new Label(entry.DisplayName));
+
+                var pawnLabel = new Label(PawnCatalog.TryGet(entry.PawnId, out PawnCatalog.Entry pawn) ? pawn.DisplayName : DefaultPawnChoice);
+                pawnLabel.AddToClassList("player-entry__pawn");
+                row.Add(pawnLabel);
+
+                group.Add(row);
             }
 
             return group;
@@ -354,6 +376,63 @@ namespace Fate.Systems.Lobby
             }
 
             Session.StartGame(_availableBundles[index]);
+        }
+
+        // ---- Pawn select (shared by host and join panels) ----
+
+        /// <summary>First dropdown choice - "no preference", leaving the pick to the GameMode's default pawn.</summary>
+        private const string DefaultPawnChoice = "Default";
+
+        // Both panels get the same rows; only one panel is ever visible, so rebuilding both on each
+        // panel switch keeps them in sync without cross-wiring the two sets of dropdowns.
+        private void RefreshPawnSelectors()
+        {
+            BuildPawnSelector(_hostPawnSelect);
+            BuildPawnSelector(_joinPawnSelect);
+        }
+
+        private void BuildPawnSelector(VisualElement container)
+        {
+            container.Clear();
+
+            IReadOnlyList<PlayerProfile> profiles = ProfileManager.Instance != null
+                ? ProfileManager.Instance.LoggedInProfiles
+                : null;
+
+            if (profiles == null || profiles.Count == 0)
+            {
+                var empty = new Label("No players logged in.");
+                empty.AddToClassList("pawn-select__empty");
+                container.Add(empty);
+                return;
+            }
+
+            var choices = new List<string> { DefaultPawnChoice };
+            choices.AddRange(PawnCatalog.All.Select(p => p.DisplayName));
+
+            foreach (PlayerProfile profile in profiles)
+            {
+                var dropdown = new DropdownField(profile.PlayerId.Tag, choices, 0);
+                dropdown.AddToClassList("pawn-select__dropdown");
+
+                // +1 for the leading Default entry; an unknown/removed pawn id also lands on Default.
+                int selected = PawnCatalog.IndexOf(profile.PawnId);
+                dropdown.SetValueWithoutNotify(choices[selected + 1]);
+
+                dropdown.RegisterValueChangedCallback(_ => OnPawnSelected(profile, dropdown.index));
+                container.Add(dropdown);
+            }
+        }
+
+        private static void OnPawnSelected(PlayerProfile profile, int choiceIndex)
+        {
+            int pawnIndex = choiceIndex - 1;
+            profile.PawnId = pawnIndex >= 0 && pawnIndex < PawnCatalog.All.Count
+                ? PawnCatalog.All[pawnIndex].Id
+                : string.Empty;
+
+            ProfileManager.Instance.SaveProfile(profile);
+            Session.ResendLocalIdentity();
         }
 
         // ---- Join panel ----

@@ -25,8 +25,7 @@ namespace Fate.EditorTools
         [MenuItem(Root + "Boot Sequence", priority = 0)]
         private static void OpenBootSequence() => Open<BootSequence>("Boot Sequence");
 
-        [MenuItem(Root + "Content Catalog", priority = 20)]
-        private static void OpenContentCatalog() => Open<ContentCatalog>("Content Catalog");
+        // Fate/Content Catalog (priority 20) lives in FateContentBrowserWindow; Fate/Pawns (30) in FatePawnBrowserWindow.
 
         [MenuItem(Root + "Input/Input Config", priority = 40)]
         private static void OpenInputConfig() => Open<InputConfig>("Input Config");

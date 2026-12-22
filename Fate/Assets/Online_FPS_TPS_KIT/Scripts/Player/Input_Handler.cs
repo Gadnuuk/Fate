@@ -1,7 +1,10 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Routes player input from the character's <see cref="IPlayerInputSource"/> to the kit's weapon,
+/// camera and lean components. Never reads Unity's <see cref="Input"/> or touches the cursor -
+/// the host game owns both.
+/// </summary>
 public class Input_Handler : MonoBehaviour
 {
     [SerializeField] private WeaponController weaponController;
@@ -14,7 +17,16 @@ public class Input_Handler : MonoBehaviour
     [Header("Camera")]
     [SerializeField] private CameraController cameraController;
     [SerializeField] float maxViewAngle = 80;
+
+    [Tooltip("Degrees per second of camera turn at full look-axis deflection (mouse or right stick).")]
     [SerializeField] private float sensitivity = 150;
+
+    private IPlayerInputSource input;
+
+    private void Awake()
+    {
+        input = PlayerInputSource.Find(this);
+    }
 
     private void Start()
     {
@@ -26,55 +38,37 @@ public class Input_Handler : MonoBehaviour
     {
         TryShoot();
 
-        bodySlope_Handler.setInput(-Input.GetAxisRaw("Slope"));
+        bodySlope_Handler.setInput(-input.Lean);
 
-        //bodyTiltInSprint.SetMouseXMove(Input.GetAxis("Mouse X"));
+        int slot = input.WeaponSlotPressed;
+        if (slot > 0 && slot <= weaponController.slots.Length)
+            weaponController.ToChange(slot);
+        else if (input.WeaponNextPressed && weaponController.slots.Length > 0)
+            weaponController.ToChange(weaponController.activeID % weaponController.slots.Length + 1);
 
-        if (Input.GetKeyDown(KeyCode.Alpha1))
-            weaponController.ToChange(1);
-        if (Input.GetKeyDown(KeyCode.Alpha2))
-            weaponController.ToChange(2);
-        if (Input.GetKeyDown(KeyCode.Alpha3))
-            weaponController.ToChange(3);
-        if (Input.GetKeyDown(KeyCode.Alpha4))
-            weaponController.ToChange(4);
-
-
-        if (Input.GetKeyDown(KeyCode.F) && weaponPickUp != null)
-        {
+        if (input.InteractPressed && weaponPickUp != null)
             weaponPickUp.PickupCheck();
-        }
 
-        if (Input.GetMouseButtonDown(1))
-        {
-            //cameraSwitcher.AimViewChange();
+        if (input.AimPressed)
             weaponSightHandler.AimViewChange();
-        }
-        if (Input.GetMouseButtonDown(2))
-        {
-            //cameraSwitcher.AimViewChange();
+
+        if (input.SightCyclePressed)
             weaponSightHandler.AimSightChange();
-        }
 
-        if (Input.GetKeyDown(KeyCode.V))
-        {
+        if (input.ViewTogglePressed)
             cameraSwitcher.ViewChange();
-        }
 
-        cameraController.SetCameraRotation(Input.GetAxis("Mouse Y") * -sensitivity, Input.GetAxis("Mouse X") * sensitivity);
+        Vector2 look = input.Look;
+        cameraController.SetCameraRotation(-look.y * sensitivity, look.x * sensitivity);
     }
-
 
     void TryShoot()
     {
-        bool singleshoot = weaponController.GETCurrentWeapon.singleShoot;
-        if (singleshoot && Input.GetMouseButtonDown(0))
-        {
+        Weapon weapon = weaponController.GETCurrentWeapon;
+        if (weapon == null)
+            return;
+
+        if (weapon.singleShoot ? input.FirePressed : input.FireHeld)
             weaponController.StartShoot();
-        }
-        else if (!singleshoot && Input.GetMouseButton(0))
-        {
-            weaponController.StartShoot();
-        }
     }
 }

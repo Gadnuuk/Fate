@@ -70,7 +70,7 @@ MonoBehaviour:
   _initializeOrder: 0
   _preventDespawnOnDisconnect: 0
   _defaultDespawnType: 0
-  _initializedTimestamp: -8584092446014154776
+  _initializedTimestamp: -8584036357667943229
   _localLevelOfDetailCalculationType: 0
   _useLevelOfDetail: 0
   _useRootLevelOfDetail: 1
@@ -91,7 +91,7 @@ MonoBehaviour:
   _teleportThreshold: 1
   <PrefabId>k__BackingField: 4
   <SpawnableCollectionId>k__BackingField: 0
-  <AssetPathHash>k__BackingField: 6882475745491534233
+  <AssetPathHash>k__BackingField: 2803340561120340171
   SceneId: 0
   SerializedTransformProperties:
     Position: {x: 0, y: 0, z: 0}
@@ -135,6 +135,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c36aec313d42ceb45a23ee124a9bbd54, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  displayName: Spectator
+  listedInCatalog: 1
   isGlobal: 0
   inputContext: {fileID: 11400000, guid: 203fe595ffc4d6e42a369aa33e350b77, type: 2}
 --- !u!114 &1787200456205081144
@@ -150,6 +152,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   viewAnchor: {fileID: 4821001000000021}
+  lensSource: {fileID: 0}
 --- !u!114 &2052688971328032476
 MonoBehaviour:
   m_ObjectHideFlags: 0

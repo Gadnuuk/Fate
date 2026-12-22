@@ -138,8 +138,22 @@ namespace Fate.Systems.Game
             }
         }
 
-        /// <summary>Which pawn prefab to spawn for <paramref name="entry"/>. Override to vary pawns per player/role; defaults to <see cref="defaultPawnPrefab"/>.</summary>
-        protected virtual NetworkObject GetPawnPrefab(LocalPlayerEntry entry) => defaultPawnPrefab;
+        /// <summary>
+        /// Which pawn prefab to spawn for <paramref name="entry"/>: the pawn the player picked in
+        /// the lobby (resolved server-side through <see cref="PawnCatalog"/>, so a client can only
+        /// pick from what the server itself offers), else <see cref="defaultPawnPrefab"/>.
+        /// Override to force pawns per role/mode.
+        /// </summary>
+        protected virtual NetworkObject GetPawnPrefab(LocalPlayerEntry entry)
+        {
+            if (PawnCatalog.TryGet(entry.PawnId, out PawnCatalog.Entry selected))
+                return selected.Prefab;
+
+            if (!string.IsNullOrEmpty(entry.PawnId))
+                Debug.LogWarning($"{nameof(GameModeBase)}: player '{entry.DisplayName}' picked unknown pawn '{entry.PawnId}' - using the default pawn.", this);
+
+            return defaultPawnPrefab;
+        }
 
         /// <summary>Where to spawn the pawn for <paramref name="entry"/>. Defaults to the origin - override once spawn points exist.</summary>
         protected virtual Vector3 GetSpawnPosition(LocalPlayerEntry entry) => Vector3.zero;

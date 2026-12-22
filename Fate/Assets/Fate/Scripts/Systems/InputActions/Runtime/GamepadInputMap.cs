@@ -59,12 +59,14 @@ namespace Fate.Systems.InputActions
 
         private static readonly Dictionary<GamepadButton, int> DefaultButtonOrdinals = WindowsButtonOrdinals();
 
-        private const float DPadAxisThreshold = 0.5f;
+        private const float AxisButtonThreshold = 0.5f;
 
-        // DPad buttons resolve through an axis (see class doc) rather than a KeyCode ordinal -
-        // each maps to the GamepadAxis to read and which sign along it means "held".
-        private static readonly Dictionary<GamepadButton, (GamepadAxis Axis, float Sign)> DPadAxisButtons = new()
+        // DPad buttons (see class doc) and the analog triggers resolve through an axis rather than a
+        // KeyCode ordinal - each maps to the GamepadAxis to read and which sign along it means "held".
+        private static readonly Dictionary<GamepadButton, (GamepadAxis Axis, float Sign)> AxisButtons = new()
         {
+            [GamepadButton.LeftTrigger] = (GamepadAxis.LeftTrigger, 1f),
+            [GamepadButton.RightTrigger] = (GamepadAxis.RightTrigger, 1f),
             [GamepadButton.DPadRight] = (GamepadAxis.DPadX, 1f),
             [GamepadButton.DPadLeft] = (GamepadAxis.DPadX, -1f),
             [GamepadButton.DPadUp] = (GamepadAxis.DPadY, 1f),
@@ -91,7 +93,7 @@ namespace Fate.Systems.InputActions
             [GamepadButton.Start] = 7,
             [GamepadButton.LeftStickClick] = 8,
             [GamepadButton.RightStickClick] = 9,
-            // DPad deliberately absent here - it's resolved via DPadAxisButtons/IsButtonHeld instead.
+            // DPad and triggers deliberately absent here - they're resolved via AxisButtons/IsButtonHeld instead.
         };
 
         private static Dictionary<GamepadAxis, AxisSlot> WindowsAxisSlots() => new()
@@ -126,20 +128,20 @@ namespace Fate.Systems.InputActions
 
         /// <summary>
         /// Returns whether this button is currently held on gamepad slot <paramref name="gamepadIndex"/>
-        /// (1-4). Routes DPad buttons through their confirmed axis (<see cref="DPadAxisButtons"/>)
+        /// (1-4). Routes DPad buttons and triggers through their axis (<see cref="AxisButtons"/>)
         /// instead of a KeyCode ordinal; every other button goes through <see cref="GetButtonKeyCode"/>.
         /// </summary>
         public static bool IsButtonHeld(GamepadButton button, int gamepadIndex)
         {
-            if (DPadAxisButtons.TryGetValue(button, out (GamepadAxis Axis, float Sign) dpad))
+            if (AxisButtons.TryGetValue(button, out (GamepadAxis Axis, float Sign) axisButton))
             {
-                string axisName = GetAxisName(dpad.Axis, gamepadIndex, out bool invert);
+                string axisName = GetAxisName(axisButton.Axis, gamepadIndex, out bool invert);
                 if (string.IsNullOrEmpty(axisName))
                     return false;
 
                 float raw = Input.GetAxisRaw(axisName);
                 float value = invert ? -raw : raw;
-                return dpad.Sign > 0f ? value > DPadAxisThreshold : value < -DPadAxisThreshold;
+                return axisButton.Sign > 0f ? value > AxisButtonThreshold : value < -AxisButtonThreshold;
             }
 
             KeyCode keyCode = GetButtonKeyCode(button, gamepadIndex);

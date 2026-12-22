@@ -42,9 +42,15 @@ public class RigExecutor : MonoBehaviour
         }
     }
 
+    private bool _started;
+
+    // Skip rigging until this object has had its first Start pass - an object instantiated
+    // mid-frame (e.g. a network spawn) could otherwise drive rigs whose Start hasn't run yet.
+    private void Start() => _started = true;
+
     void LateUpdate()
     {
-        if (!rigActive) return;
+        if (!rigActive || !_started) return;
 
         /*  foreach (var localRig in localRigs)
          {

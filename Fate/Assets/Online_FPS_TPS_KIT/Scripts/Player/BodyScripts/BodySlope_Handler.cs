@@ -13,8 +13,13 @@ public class BodySlope_Handler : MonoBehaviour
     public float targetAngle;
     [SerializeField] private float hitDistance;
 
+    // Raw lean input as last given to setInput: -1 = left, 1 = right.
+    private float leanInput;
+
+    /// <param name="InputAngle">-1..1, sign inverted from the lean direction (as the slope rig expects).</param>
     public void setInput(float InputAngle)
     {
+        leanInput = -InputAngle;
         targetAngle = InputAngle * maxSlopeAngle * hitDistance;
     }
 
@@ -40,11 +45,11 @@ public class BodySlope_Handler : MonoBehaviour
 
     private void CheckBodyCollision()
     {
-        Debug.DrawLine(playerCameraPosition.position, playerCameraPosition.position + playerCameraPosition.right * (Input.GetAxisRaw("Slope") * 0.51f));
-        if (Physics.Linecast(playerCameraPosition.position, playerCameraPosition.position + playerCameraPosition.right * (Input.GetAxisRaw("Slope") * 0.51f), out RaycastHit raycastHit, collisionMask))
+        Vector3 leanEnd = playerCameraPosition.position + playerCameraPosition.right * (leanInput * 0.51f);
+        Debug.DrawLine(playerCameraPosition.position, leanEnd);
+        if (Physics.Linecast(playerCameraPosition.position, leanEnd, out RaycastHit raycastHit, collisionMask))
         {
             hitDistance = Mathf.Lerp(0, 1, Vector3.Distance(playerCameraPosition.position, raycastHit.point) / 0.5f);
-            Debug.Log("hitted + " + raycastHit.transform.name);
         }
         else
         {

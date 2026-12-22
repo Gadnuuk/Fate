@@ -33,6 +33,9 @@
 
                 <engine:DropdownField name="content-bundle-dropdown" label="Content Bundle" class="content-bundle-dropdown" />
 
+                <engine:Label text="Pawn" class="fate-heading pawn-select__header" />
+                <engine:VisualElement name="host-pawn-select" class="pawn-select" />
+
                 <engine:VisualElement class="right-panel__spacer" />
 
                 <engine:Button name="start-game-button" text="Start Game" class="menu-button fate-button--accent start-game-button" />
@@ -42,6 +45,9 @@
         <engine:VisualElement name="join-panel" class="join-panel">
             <engine:VisualElement name="join-content-panel" class="right-panel">
                 <engine:Label text="Join Game" class="fate-heading right-panel__header" />
+
+                <engine:Label text="Pawn" class="fate-heading pawn-select__header" />
+                <engine:VisualElement name="join-pawn-select" class="pawn-select" />
 
                 <engine:TextField name="join-ip-field" label="IP Address" class="join-ip-field" />
                 <engine:Label name="join-status-label" text="" class="join-status-label" />

@@ -12,6 +12,9 @@ namespace Fate.Systems.Lobby
     {
         public string PlayerId;
         public string DisplayName;
+
+        /// <summary>The pawn this player picked in the lobby (see <see cref="Fate.Systems.Game.PawnCatalog"/>). Null/empty = GameMode default.</summary>
+        public string PawnId;
     }
 
     /// <summary>

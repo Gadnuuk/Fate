@@ -11,6 +11,9 @@ public class CharacterMove : MonoBehaviour
     public Animator animator;
     public Transform directionOrienter;
 
+    /// <summary>Where the move states read player input from (see <see cref="IPlayerInputSource"/>).</summary>
+    public IPlayerInputSource inputSource { get; private set; }
+
     [Header("Colider values")]
     public float crouchColliderHeight = 1f;
     public float normalColliderHeight { get; private set; }
@@ -78,6 +81,7 @@ public class CharacterMove : MonoBehaviour
     private void Awake()
     {
         AssighAnimatorIDs();
+        inputSource = PlayerInputSource.Find(this);
         colliderSizeChangeCor = ColliderSizeChangeSmooth(false);
         characterController = GetComponent<CharacterController>();
         normalColliderHeight = characterController.height;

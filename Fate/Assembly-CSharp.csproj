@@ -75,6 +75,7 @@
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\move\StandState.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\LocalRigs\BodySlopeRig.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Lobby\Runtime\PartyRosterService.cs" />
+    <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\IPlayerInputSource.cs" />
     <Compile Include="Assets\FishNet\Upgrading\UpgradeFromMirrorMenu.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\Categories\InterfaceSettingsCategory.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\move\JumpState.cs" />
@@ -86,6 +87,7 @@
     <Compile Include="Assets\Fate\Scripts\Systems\Game\FlyingPawnController.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\Categories\InputSettingsCategory.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Interfaces\ICurveEventsList.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Game\NetworkRotationSync.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\CinemachineComponents\CameraSwitcher.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponScripts\WeaponPickupNetwork.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponScripts\RecoilController.cs" />
@@ -103,6 +105,7 @@
     <Compile Include="Assets\Fate\Scripts\Systems\Game\CursorController.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\InputActions\Runtime\GamepadAxis.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\Scripts\BodyAimHandler.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Game\OwnerOnlyBehaviours.cs" />
     <Compile Include="Assets\Polygon Arsenal\Scripts\PolygonLightFade.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\IRigExtension.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\MainMenu\Runtime\MainMenuFlowController.cs" />
@@ -118,6 +121,7 @@
     <Compile Include="Assets\FishNet\Upgrading\MirrorUpgrade.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Game\InputCursorMode.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponScripts\BulletScripts\BulletOffline.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Game\FpsTpsKitInput.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\WeaponScripts\WeaponPickupOffline.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Game\PawnCameraComponent.cs" />
     <Compile Include="Assets\Polygon Arsenal\Scripts\PolygonBeamStatic.cs" />
@@ -139,8 +143,10 @@
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\LocalRigs\BodyAim.cs" />
     <Compile Include="Assets\TutorialInfo\Scripts\Readme.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\AnimatorFloatCurveModel.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Game\PawnVirtualCameraSlot.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\InputActions\Runtime\GamepadButton.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Settings\Runtime\Categories\AudioSettingsCategory.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Game\PossessionActivator.cs" />
     <Compile Include="Assets\Polygon Arsenal\Demo\Scripts\PolygonOrbit.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\Input_Handler.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\UIStyle\Runtime\UIPalette.cs" />
@@ -170,6 +176,7 @@
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\BodyScripts\BodySlope_Handler.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\RigExtensionUpdateMethod.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\DeveloperMenu\Runtime\DebugCommandRegistry.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Game\PawnCatalog.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\ViewingResistance.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Lobby\Runtime\SessionManager.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\RigExecutor.cs" />

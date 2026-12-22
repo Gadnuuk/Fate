@@ -23,5 +23,10 @@ namespace Fate.Systems.InputActions
         DPadDown,
         DPadLeft,
         DPadRight,
+
+        // Analog triggers read as buttons (held past a threshold). Appended, not grouped with the
+        // bumpers, so the serialized values of every entry above stay the same.
+        LeftTrigger,
+        RightTrigger,
     }
 }

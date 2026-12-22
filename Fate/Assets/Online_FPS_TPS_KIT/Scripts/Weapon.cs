@@ -99,7 +99,12 @@ public class Weapon : MonoBehaviour
         {
             // Aaron's Changes, fire a ray cast, if you hit anything, fire the bullet from the spawn point to the hit point
             // TODO: update raycast to use proper layers
-            Ray ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            // Aim down the holder's own view (the transform its camera rig drives), not Camera.main -
+            // the render camera belongs to the host game and differs per player in split-screen.
+            CharacterMove holder = GetComponentInParent<CharacterMove>();
+            Ray ray = holder != null && holder.directionOrienter != null
+                ? new Ray(holder.directionOrienter.position, holder.directionOrienter.forward)
+                : Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             RaycastHit hit;
             Quaternion spawnRotation = Quaternion.identity;
 

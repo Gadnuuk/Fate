@@ -399,7 +399,7 @@ namespace Fate.Systems.Lobby
         private void SendLocalIdentity()
         {
             var localPlayers = ProfileManager.Instance.LoggedInProfiles
-                .Select(p => new LocalPlayerEntry { PlayerId = p.PlayerId.Uuid, DisplayName = p.PlayerId.Tag })
+                .Select(p => new LocalPlayerEntry { PlayerId = p.PlayerId.Uuid, DisplayName = p.PlayerId.Tag, PawnId = p.PawnId })
                 .ToArray();
 
             if (localPlayers.Length == 0)
@@ -410,6 +410,18 @@ namespace Fate.Systems.Lobby
             }
 
             InstanceFinder.ClientManager.Broadcast(new PlayerIdentityBroadcast { LocalPlayers = localPlayers });
+        }
+
+        /// <summary>
+        /// Re-announces this machine's local players (e.g. after one of them picked a different
+        /// pawn in the lobby) so the server's <see cref="PartyRosterService"/> roster - which is
+        /// what the GameMode spawns from - stays current. No-op while not connected; the selection
+        /// is sent with the initial announcement on connect anyway.
+        /// </summary>
+        public void ResendLocalIdentity()
+        {
+            if (InstanceFinder.IsClientStarted)
+                SendLocalIdentity();
         }
 
         public void LeaveLobby()

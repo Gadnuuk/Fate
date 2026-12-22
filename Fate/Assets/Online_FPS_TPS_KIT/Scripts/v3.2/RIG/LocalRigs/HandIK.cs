@@ -11,13 +11,24 @@ public class HandIK : LocalRig
 
     private void Start()
     {
+        CacheJoints();
+    }
+
+    // Also called lazily from Execute: RigExecutor can run this rig before its Start (e.g. the
+    // frame a networked pawn is spawned), which left the joints null.
+    private bool CacheJoints()
+    {
+        if (endJoint == null) return false;
+
         _midJoint = endJoint.parent;
-        _topJoint = _midJoint.parent;
+        _topJoint = _midJoint != null ? _midJoint.parent : null;
+        return _topJoint != null;
     }
 
     public override void Execute()
     {
         if (target == null | endJoint == null) return;
+        if (_topJoint == null && !CacheJoints()) return;
 
         Quaternion aRotation = _topJoint.rotation;
         Quaternion bRotation = _midJoint.rotation;

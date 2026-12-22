@@ -57,6 +57,8 @@
     <Compile Include="Assets\TutorialInfo\Scripts\Editor\ReadmeEditor.cs" />
     <Compile Include="Assets\Fate\Scripts\Editor\URPMigrationTools.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\UIStyle\Editor\UIPaletteGenerator.cs" />
+    <Compile Include="Assets\Fate\Scripts\Editor\FateBrowserGUI.cs" />
+    <Compile Include="Assets\Fate\Scripts\Editor\FateContentBrowserWindow.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\EventsTimelineModel.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\PlayeblePanel.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\AnimatorFloatCurvesView.cs" />
@@ -65,6 +67,7 @@
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\Editor\RigList_EDITOR.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\CurvesEventsView.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\Editor\RigExecutor_EDITOR.cs" />
+    <Compile Include="Assets\Fate\Scripts\Editor\FatePawnBrowserWindow.cs" />
     <Compile Include="Assets\Fate\Scripts\Editor\FateAssetPickerWindow.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Utilities\Editor\SceneReferenceDrawer.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\EventsView.cs" />

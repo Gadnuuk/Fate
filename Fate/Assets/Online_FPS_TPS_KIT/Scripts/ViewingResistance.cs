@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ViewingResistance : MonoBehaviour
 {
@@ -7,6 +7,13 @@ public class ViewingResistance : MonoBehaviour
     public Transform pivot;
     public float resistanceForce;
     public float resistanceSmoothing;
+
+    private IPlayerInputSource input;
+
+    private void Awake()
+    {
+        input = PlayerInputSource.Find(this);
+    }
 
     private void OnEnable()
     {
@@ -28,15 +35,12 @@ public class ViewingResistance : MonoBehaviour
 
     private void Update()
     {
-        var vertical = -Input.GetAxis("Mouse Y") * resistanceForce;
-        var horizontal = Input.GetAxis("Mouse X") * resistanceForce;
+        // Mouse look can read well past 1 on a flick - keep the sway bounded.
+        var look = Vector2.ClampMagnitude(input.Look, 1f);
 
         pivot.localRotation = Quaternion.Lerp(
             pivot.localRotation,
-            Quaternion.Euler(
-                -Input.GetAxis("Mouse Y") * resistanceForce,
-                Input.GetAxis("Mouse X") * resistanceForce,
-                0),
-                resistanceSmoothing * Time.deltaTime);
+            Quaternion.Euler(-look.y * resistanceForce, look.x * resistanceForce, 0),
+            resistanceSmoothing * Time.deltaTime);
     }
 }
