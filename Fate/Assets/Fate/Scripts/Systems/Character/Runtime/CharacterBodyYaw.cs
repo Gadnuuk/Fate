@@ -4,7 +4,7 @@ namespace Fate.Systems.Character
 {
     /// <summary>
     /// Turns the character's body to face where they're looking. While moving (or rolling /
-    /// airborne) the body tracks the view yaw exactly. While standing still the view can swing
+    /// airborne) the body follows the view yaw closely (eased at <see cref="followRate"/>). While standing still the view can swing
     /// up to <see cref="deadZoneAngle"/> either side freely (spine aim covers the difference); past
     /// that the body trails at the edge of the dead zone and then turns in place to catch up,
     /// playing a turn clip on <see cref="turnLayer"/> when standing.
@@ -30,6 +30,9 @@ namespace Fate.Systems.Character
         [Tooltip("Degrees the view may swing either side of the body before it turns in place.")]
         [SerializeField] private float deadZoneAngle = 45f;
 
+        [Tooltip("While moving: how quickly the body catches up with the view. Higher = tighter; very high snaps (the old behaviour).")]
+        [SerializeField] private float followRate = 15f;
+
         [Header("Turn-in-place animation")]
         [SerializeField] private int turnLayer = 2;
         [SerializeField] private string turnLeftState = "Turn_Left";
@@ -49,8 +52,14 @@ namespace Fate.Systems.Character
 
             if (ShouldFollowView())
             {
+                // Ease in rather than snapping: starting to move with the view up to the dead zone
+                // away from the body (or mid turn-in-place) used to pop the body round in one frame.
                 _turning = false;
-                SetBodyYaw(viewYaw);
+                float next = Mathf.LerpAngle(body.eulerAngles.y, viewYaw, 1f - Mathf.Exp(-followRate * Time.deltaTime));
+                float lag = Mathf.DeltaAngle(viewYaw, next);
+                if (Mathf.Abs(lag) > deadZoneAngle)
+                    next = viewYaw + Mathf.Sign(lag) * deadZoneAngle;
+                SetBodyYaw(next);
                 return;
             }
 
