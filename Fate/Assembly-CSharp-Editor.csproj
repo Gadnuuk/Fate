@@ -58,6 +58,7 @@
     <Compile Include="Assets\Fate\Scripts\Editor\URPMigrationTools.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\UIStyle\Editor\UIPaletteGenerator.cs" />
     <Compile Include="Assets\Fate\Scripts\Editor\FateBrowserGUI.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Character\Editor\CharacterPawnCreator.cs" />
     <Compile Include="Assets\Fate\Scripts\Editor\FateContentBrowserWindow.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\EventsTimelineModel.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\PlayeblePanel.cs" />
