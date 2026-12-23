@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using Fate.Systems.Game;
 using Fate.Systems.Weapons;
 using UnityEditor;
@@ -13,7 +14,8 @@ namespace Fate.EditorTools
     /// to the template don't leak in - with its own name, display name and starting weapons.
     /// Pawns saved under Resources/Pawns show up in the lobby's pawn picker (see PawnCatalog).
     ///
-    /// Swapping in a different character model (e.g. a Synty character) is a later addition.
+    /// Optionally swaps in a different Humanoid character model (e.g. a Synty character) - see
+    /// <see cref="CharacterModelSwap"/>.
     /// </summary>
     public class CharacterPawnCreator : EditorWindow
     {
@@ -21,6 +23,7 @@ namespace Fate.EditorTools
         private const string DefaultFolder = "Assets/Fate/Assets/Resources/Pawns/Fate";
 
         [SerializeField] private GameObject template;
+        [SerializeField] private GameObject characterModel;
         [SerializeField] private string pawnName = "FatePlayer_New";
         [SerializeField] private string displayName = "New Character";
         [SerializeField] private bool listedInCatalog = true;
@@ -51,6 +54,7 @@ namespace Fate.EditorTools
             EditorGUILayout.HelpBox("Copies a Fate pawn into a new standalone prefab. Everything else (movement, rig, weapons layer tuning) is copied from the template and can be edited on the new prefab.", MessageType.Info);
 
             EditorGUILayout.PropertyField(_so.FindProperty(nameof(template)), new GUIContent("Template pawn"));
+            EditorGUILayout.PropertyField(_so.FindProperty(nameof(characterModel)), new GUIContent("Character model", "Optional. A Humanoid character prefab (e.g. Synty) to replace the template's model. Leave empty to keep the template's."));
             EditorGUILayout.PropertyField(_so.FindProperty(nameof(pawnName)), new GUIContent("Prefab name"));
             EditorGUILayout.PropertyField(_so.FindProperty(nameof(displayName)), new GUIContent("Display name", "Shown in the lobby's pawn picker."));
             EditorGUILayout.PropertyField(_so.FindProperty(nameof(listedInCatalog)), new GUIContent("Listed in pawn picker"));
@@ -98,6 +102,13 @@ namespace Fate.EditorTools
                 return "The folder must be inside Assets.";
             if (AssetDatabase.GetAssetPath(template) == TargetPath)
                 return "That's the template's own path - pick another name.";
+            if (characterModel != null)
+            {
+                if (!PrefabUtility.IsPartOfPrefabAsset(characterModel))
+                    return "The character model must be a prefab (or model) asset.";
+                if (CharacterModelSwap.FindHumanoidAnimator(characterModel) == null)
+                    return "The character model needs an Animator with a Humanoid avatar (set the model's Rig to Humanoid).";
+            }
             return null;
         }
 
@@ -117,6 +128,13 @@ namespace Fate.EditorTools
                 var root = (GameObject)PrefabUtility.InstantiatePrefab(template, scene);
                 PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 root.name = pawnName;
+
+                var log = new StringBuilder();
+                if (characterModel != null && !CharacterModelSwap.Swap(root, characterModel, log))
+                {
+                    Debug.LogError($"{nameof(CharacterPawnCreator)}: couldn't swap in {characterModel.name} - nothing saved.\n{log}");
+                    return;
+                }
 
                 var pawnSo = new SerializedObject(root.GetComponent<Pawn>());
                 pawnSo.FindProperty("displayName").stringValue = displayName;
@@ -141,7 +159,8 @@ namespace Fate.EditorTools
                     return;
                 }
 
-                Debug.Log($"{nameof(CharacterPawnCreator)}: created {TargetPath} from {template.name}.");
+                Debug.Log($"{nameof(CharacterPawnCreator)}: created {TargetPath} from {template.name}" +
+                          (characterModel != null ? $" with {characterModel.name}.\n{log}" : "."));
                 EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<GameObject>(TargetPath));
             }
             finally

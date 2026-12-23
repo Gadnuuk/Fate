@@ -175,6 +175,7 @@
     <Compile Include="Assets\Fate\Scripts\Systems\Character\Runtime\Rig\ICharacterHeldItems.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Game\PossessionActivator.cs" />
     <Compile Include="Assets\Polygon Arsenal\Demo\Scripts\PolygonOrbit.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Character\Runtime\Rig\CharacterFirstPersonHead.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\Input_Handler.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\UIStyle\Runtime\UIPalette.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Boot\Runtime\BootSequence.cs" />

@@ -71,6 +71,7 @@
     <Compile Include="Assets\Fate\Scripts\Editor\FatePawnBrowserWindow.cs" />
     <Compile Include="Assets\Fate\Scripts\Editor\FateAssetPickerWindow.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Utilities\Editor\SceneReferenceDrawer.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Character\Editor\CharacterModelSwap.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\EventsView.cs" />
   </ItemGroup>
   <ItemGroup>

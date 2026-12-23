@@ -32,6 +32,9 @@ namespace Fate.Systems.Character
         [Tooltip("Places carried items (in hand and on the body) - must implement ICharacterHeldItems. Run before and after the weapon pose.")]
         [SerializeField] private MonoBehaviour heldItems;
 
+        [Tooltip("Optional. Hides the head from the first-person camera (restored before the rig runs, hidden after).")]
+        [SerializeField] private CharacterFirstPersonHead firstPersonHead;
+
         [Tooltip("Move hand IK targets after the weapon is placed, before hand IK - each must implement ICharacterHandTargets.")]
         [SerializeField] private MonoBehaviour[] handTargetDrivers = new MonoBehaviour[0];
 
@@ -57,6 +60,8 @@ namespace Fate.Systems.Character
 
             float dt = Time.deltaTime;
 
+            if (firstPersonHead != null) firstPersonHead.Restore();
+
             if (lean != null) lean.Solve(dt);
             if (bodyAim != null) bodyAim.Solve(dt);
             if (cameraAnchor != null) cameraAnchor.Solve(dt);
@@ -76,6 +81,8 @@ namespace Fate.Systems.Character
                 if (hand != null)
                     hand.Solve();
             }
+
+            if (firstPersonHead != null) firstPersonHead.HideIfFirstPerson();
         }
 
         private void PlaceWeapons()
