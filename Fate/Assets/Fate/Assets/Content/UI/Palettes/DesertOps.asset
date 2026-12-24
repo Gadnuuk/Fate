@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DesertOps
   m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.UIStyle.UIPalette
   displayName: Desert Ops
-  theme: {fileID: 0}
+  theme: {fileID: -4733365628477956816, guid: c9242aea484529548a1b1ec295cdf0f6, type: 3}
   background: {r: 0.07843137, g: 0.06666667, b: 0.04705882, a: 1}
   backdrop: {r: 0.07843137, g: 0.06666667, b: 0.04705882, a: 0.75}
   surface: {r: 0.1215686, g: 0.1019608, b: 0.0745098, a: 0.95}

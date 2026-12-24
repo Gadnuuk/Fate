@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Whiteout
   m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.UIStyle.UIPalette
   displayName: Whiteout
-  theme: {fileID: 0}
+  theme: {fileID: -4733365628477956816, guid: 79f2be933c96bf943bafca68c74f69bb, type: 3}
   background: {r: 0.9137255, g: 0.9333333, b: 0.9490196, a: 1}
   backdrop: {r: 0.9137255, g: 0.9333333, b: 0.9490196, a: 0.82}
   surface: {r: 0.9686275, g: 0.9764706, b: 0.9843137, a: 0.96}

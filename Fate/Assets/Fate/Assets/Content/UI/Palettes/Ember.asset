@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Ember
   m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.UIStyle.UIPalette
   displayName: Ember
-  theme: {fileID: 0}
+  theme: {fileID: -4733365628477956816, guid: 2e3bf6c38e7a1854284a1d4c4a0115ea, type: 3}
   background: {r: 0.07058824, g: 0.03921569, b: 0.03529412, a: 1}
   backdrop: {r: 0.07058824, g: 0.03921569, b: 0.03529412, a: 0.75}
   surface: {r: 0.1098039, g: 0.0627451, b: 0.05490196, a: 0.95}

@@ -3,6 +3,7 @@ using System.Linq;
 using Fate.Systems.Character;
 using Fate.Systems.Weapons;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -14,7 +15,9 @@ namespace Fate.EditorTools
     /// its grips) and the rest on their mounts, refreshed live as helpers move.
     ///
     /// Nothing from it is saved: the pose is sampled through AnimationMode (reverted on stop) and the
-    /// preview guns are DontSave objects outside the prefab.
+    /// preview guns are DontSave objects outside the prefab. Saving the prefab while it runs (by
+    /// hand or Auto Save) is safe too: just before the save the pose is reverted and the arm bones
+    /// the hand IK bent are put back, and the pose comes back on the next editor update.
     /// </summary>
     internal sealed class WeaponTuningPreview
     {
@@ -25,12 +28,59 @@ namespace Fate.EditorTools
         private Animator _animator;
         private CharacterHandIK _rightHand, _leftHand;
 
+        private static readonly HumanBodyBones[] ArmBones =
+        {
+            HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand,
+            HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand,
+        };
+
+        // The arm bones' own poses, put back after the IK bent them (in case AnimationMode didn't record one).
+        private readonly List<(Transform bone, Vector3 position, Quaternion rotation)> _armPoses = new();
+        private bool _resumePose;
+
         public WeaponArchetype[] Weapons { get; private set; } = new WeaponArchetype[0];
         public AnimationClip[] Clips { get; private set; } = new AnimationClip[0];
+        /// <summary>Index of the weapon in hand; -1 = nothing in hand (every gun on its mount).</summary>
         public int InHand { get; set; }
         public string ClipName { get; set; }
         public float ClipTime { get; set; }
         public bool Running { get; private set; }
+
+        /// <summary>Show the gun in hand aimed down its sight: the sight on the eye, the barrel down the view (as <see cref="WeaponAimAlignment"/> does in game).</summary>
+        public bool Aiming { get; set; }
+
+        /// <summary>Where the sight goes when aiming (the pawn's <see cref="WeaponAimAlignment"/> eye point), or null.</summary>
+        public Transform EyePoint { get; private set; }
+
+        private CharacterCameraAnchor _cameraAnchor;
+
+        /// <summary>
+        /// Where the eye is on the posed character. In game <see cref="CharacterCameraAnchor"/> moves
+        /// the camera rig onto a head socket every frame; in a prefab nothing does, so the rig sits
+        /// at its rest spot (by the feet). This puts it on the head socket the same way (no smoothing).
+        /// </summary>
+        public bool TryGetEye(out Vector3 position, out Quaternion rotation)
+        {
+            position = default;
+            rotation = default;
+            if (EyePoint == null)
+                return false;
+
+            position = EyePoint.position;
+            rotation = EyePoint.rotation;
+            if (_cameraAnchor != null)
+            {
+                foreach (CharacterCameraAnchor.Anchor a in _cameraAnchor.Anchors)
+                {
+                    if (a.source == null || a.anchor == null || !EyePoint.IsChildOf(a.anchor))
+                        continue;
+                    position = a.source.position + (EyePoint.position - a.anchor.position);
+                    break;
+                }
+            }
+
+            return true;
+        }
         public WeaponCarrier Carrier => _carrier;
         public CharacterWeaponMounts Mounts => _mounts;
 
@@ -53,7 +103,7 @@ namespace Fate.EditorTools
         /// <summary>A grip on the gun shown in hand, while the preview runs.</summary>
         public Transform HeldGrip(WeaponGrip grip)
         {
-            WeaponModel held = Running && InHand < _models.Count ? _models[InHand] : null;
+            WeaponModel held = Running && InHand >= 0 && InHand < _models.Count ? _models[InHand] : null;
             return held != null ? held.GetGrip(grip) : null;
         }
 
@@ -83,6 +133,10 @@ namespace Fate.EditorTools
                 _leftHand = switcherSo.FindProperty("leftHandIK").objectReferenceValue as CharacterHandIK;
             }
 
+            var alignment = carrier.transform.root.GetComponentInChildren<WeaponAimAlignment>(true);
+            EyePoint = alignment != null ? new SerializedObject(alignment).FindProperty("eyePoint").objectReferenceValue as Transform : null;
+            _cameraAnchor = carrier.transform.root.GetComponentInChildren<CharacterCameraAnchor>(true);
+
             Clips = _animator != null && _animator.runtimeAnimatorController != null
                 ? _animator.runtimeAnimatorController.animationClips.Where(c => c != null).Distinct().OrderBy(c => c.name).ToArray()
                 : new AnimationClip[0];
@@ -94,8 +148,16 @@ namespace Fate.EditorTools
                             ?? Clips[0]).name;
             }
 
-            InHand = Mathf.Clamp(InHand, 0, Mathf.Max(0, Weapons.Length - 1));
+            InHand = Mathf.Clamp(InHand, -1, Weapons.Length - 1);
             return _mounts != null && Weapons.Length > 0;
+        }
+
+        /// <summary>Reads <paramref name="carrier"/>'s setup again (e.g. its starting weapons changed). Stops the preview; start it again after.</summary>
+        public bool Rebind(WeaponCarrier carrier)
+        {
+            Stop();
+            _carrier = null;
+            return Bind(carrier);
         }
 
         public void Start()
@@ -122,12 +184,14 @@ namespace Fate.EditorTools
                 _modelMounts.Add(null);
             }
 
+            CaptureArms();
             if (_animator != null && !AnimationMode.InAnimationMode())
                 AnimationMode.StartAnimationMode();
 
             EditorApplication.update += Tick;
             AssemblyReloadEvents.beforeAssemblyReload += Stop;
             EditorApplication.playModeStateChanged += HandlePlayMode;
+            PrefabStage.prefabSaving += HandlePrefabSaving;
             Running = true;
             Tick();
         }
@@ -140,6 +204,7 @@ namespace Fate.EditorTools
             EditorApplication.update -= Tick;
             AssemblyReloadEvents.beforeAssemblyReload -= Stop;
             EditorApplication.playModeStateChanged -= HandlePlayMode;
+            PrefabStage.prefabSaving -= HandlePrefabSaving;
 
             foreach (WeaponModel model in _models)
             {
@@ -149,10 +214,50 @@ namespace Fate.EditorTools
 
             _models.Clear();
             _modelMounts.Clear();
-            if (AnimationMode.InAnimationMode())
-                AnimationMode.StopAnimationMode();
+            RevertPose();
+            _armPoses.Clear();
+            _resumePose = false;
             Running = false;
             SceneView.RepaintAll();
+        }
+
+        /// <summary>
+        /// Just before the pawn's prefab is saved: drop the sampled pose and put the IK-bent arms
+        /// back, so the save writes the prefab's real values. The pose resumes on the next update
+        /// (the save itself is synchronous).
+        /// </summary>
+        private void HandlePrefabSaving(GameObject root)
+        {
+            if (!Running || _carrier == null || root == null || !_carrier.transform.IsChildOf(root.transform))
+                return;
+
+            RevertPose();
+            _resumePose = true;
+        }
+
+        private void RevertPose()
+        {
+            if (AnimationMode.InAnimationMode())
+                AnimationMode.StopAnimationMode();
+            foreach ((Transform bone, Vector3 position, Quaternion rotation) in _armPoses)
+            {
+                if (bone != null)
+                    bone.SetLocalPositionAndRotation(position, rotation);
+            }
+        }
+
+        private void CaptureArms()
+        {
+            _armPoses.Clear();
+            if (_animator == null || !_animator.isHuman)
+                return;
+
+            foreach (HumanBodyBones id in ArmBones)
+            {
+                Transform bone = _animator.GetBoneTransform(id);
+                if (bone != null)
+                    _armPoses.Add((bone, bone.localPosition, bone.localRotation));
+            }
         }
 
         private void HandlePlayMode(PlayModeStateChange change)
@@ -167,6 +272,13 @@ namespace Fate.EditorTools
             {
                 Stop();
                 return;
+            }
+
+            if (_resumePose)
+            {
+                _resumePose = false;
+                if (_animator != null && !AnimationMode.InAnimationMode())
+                    AnimationMode.StartAnimationMode();
             }
 
             AnimationClip clip = Clips.FirstOrDefault(c => c.name == ClipName);
@@ -203,7 +315,7 @@ namespace Fate.EditorTools
             }
 
             // Only while posed: AnimationMode reverts the bones the IK bends; without it they'd stay bent in the prefab.
-            WeaponModel held = InHand < _models.Count ? _models[InHand] : null;
+            WeaponModel held = InHand >= 0 && InHand < _models.Count ? _models[InHand] : null;
             if (held != null && posed)
             {
                 if (_rightHand != null) _rightHand.Solve(held.GetGrip(WeaponGrip.RightHand), 1f);
@@ -228,6 +340,21 @@ namespace Fate.EditorTools
                 position += offsetPoint.parent.TransformVector(archetype.InHandOffset - offsetPoint.localPosition);
 
             model.transform.SetPositionAndRotation(position, hand.rotation);
+            if (Aiming)
+                AimDownSight(model);
+        }
+
+        /// <summary>Same solve as <see cref="WeaponAimAlignment"/> at full weight (no lean): barrel down the eye's view, sight on the eye.</summary>
+        private void AimDownSight(WeaponModel model)
+        {
+            WeaponSightPoint sight = model.Sights.Count > 0 ? model.Sights[0] : null;
+            if (sight == null || !TryGetEye(out Vector3 eye, out Quaternion view))
+                return;
+
+            Transform root = model.transform;
+            Quaternion barrelInModel = Quaternion.Inverse(root.rotation) * Quaternion.LookRotation(model.Muzzle.forward, root.up);
+            root.rotation = view * Quaternion.Euler(sight.Rotation) * Quaternion.Inverse(barrelInModel);
+            root.position += eye - sight.transform.position;
         }
 
         private WeaponMount FreeMount(WeaponArchetype archetype, HashSet<WeaponMount> used)

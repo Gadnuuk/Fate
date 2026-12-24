@@ -6,7 +6,7 @@ namespace Fate.Systems.Weapons
     /// <summary>
     /// PLACEHOLDER until the game design layer: what the weapon select keys mean is a design
     /// decision (e.g. "1 = primary"), so it belongs there. For now key N draws the N-th carried
-    /// weapon, and next cycles through them in carry order.
+    /// weapon, and next / the scroll wheel cycle through them in carry order.
     /// </summary>
     public class WeaponSelectionInput : MonoBehaviour
     {
@@ -30,6 +30,8 @@ namespace Fate.Systems.Weapons
                 switcher.Equip(carrier.Carried[slot - 1]);
             else if (_input.WeaponNextPressed)
                 switcher.EquipNext();
+            else if (_input.WeaponCycle != 0)
+                switcher.EquipNext(_input.WeaponCycle);
         }
     }
 }

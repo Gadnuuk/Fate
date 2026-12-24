@@ -78,6 +78,13 @@ namespace Fate.Systems.Weapons
         [Tooltip("Seconds the weapon stays down after the grenade leaves the hand.")]
         [SerializeField] private float lowerHoldAfterThrow = 0.3f;
 
+        [Header("Carrying")]
+        [Tooltip("Most grenades this character can carry, all types together.")]
+        [Min(1)] [SerializeField] private int maxGrenades = 4;
+
+        [Tooltip("Seconds after a throw before another grenade (of any type) can be readied.")]
+        [Min(0f)] [SerializeField] private float throwCooldown = 0.8f;
+
         [Header("Placeholder until the game design layer")]
         [Tooltip("Grenades given on spawn. The game design layer (loadouts, loot) will replace this.")]
         [SerializeField] private GrenadeSupply[] startingGrenades = new GrenadeSupply[0];
@@ -184,10 +191,29 @@ namespace Fate.Systems.Weapons
 
         // --- Supplies -----------------------------------------------------------------------------
 
-        /// <summary>Adds grenades, up to the type's carry limit. Returns how many were taken.</summary>
+        /// <summary>Most grenades this character can carry, all types together.</summary>
+        public int MaxGrenades => maxGrenades;
+
+        /// <summary>Grenades carried right now, all types together.</summary>
+        public int TotalCount
+        {
+            get
+            {
+                int total = 0;
+                foreach (GrenadeSupply supply in _supplies)
+                    total += supply.count;
+                return total;
+            }
+        }
+
+        /// <summary>Adds grenades, up to the character's carry limit (all types together). Returns how many were taken.</summary>
         public int Add(GrenadeArchetype archetype, int count)
         {
             if (archetype == null || count <= 0)
+                return 0;
+
+            int room = maxGrenades - TotalCount;
+            if (room <= 0)
                 return 0;
 
             GrenadeSupply supply = _supplies.Find(s => s.archetype == archetype);
@@ -197,7 +223,7 @@ namespace Fate.Systems.Weapons
                 _supplies.Add(supply);
             }
 
-            int taken = Mathf.Clamp(archetype.Stats.maxCarried - supply.count, 0, count);
+            int taken = Mathf.Min(room, count);
             supply.count += taken;
             SuppliesChanged?.Invoke();
             return taken;
@@ -348,7 +374,7 @@ namespace Fate.Systems.Weapons
 
             Consume(archetype);
             CancelReady();
-            _cooldownUntil = Time.time + stats.throwCooldown;
+            _cooldownUntil = Time.time + throwCooldown;
             _lowerUntil = Time.time + lowerHoldAfterThrow;
 
             Spawn(data, authority: true);

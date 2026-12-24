@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Toxic
   m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.UIStyle.UIPalette
   displayName: Toxic
-  theme: {fileID: 0}
+  theme: {fileID: -4733365628477956816, guid: 1fe9adb8b630dd642997b22be2028a2c, type: 3}
   background: {r: 0.03921569, g: 0.05098039, b: 0.03921569, a: 1}
   backdrop: {r: 0.03921569, g: 0.05098039, b: 0.03921569, a: 0.78}
   surface: {r: 0.07058824, g: 0.09411765, b: 0.07058824, a: 0.95}

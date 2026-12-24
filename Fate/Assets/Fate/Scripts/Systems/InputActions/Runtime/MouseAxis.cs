@@ -9,5 +9,8 @@ namespace Fate.Systems.InputActions
         None,
         X,
         Y,
+
+        /// <summary>Vertical scroll wheel: positive = scrolled up. Read as the raw per-frame notch count, not a rate.</summary>
+        ScrollWheel,
     }
 }

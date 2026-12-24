@@ -44,6 +44,7 @@ namespace Fate.EditorTools
         [SerializeField] private WeaponArchetype templateArchetype;
         [SerializeField] private WeaponClass weaponClass;
         [SerializeField] private string newOpticName = "Optic";
+        [SerializeField] private GameObject newOpticModel;
         [SerializeField] private WeaponFinish finish;
         [SerializeField] private WeaponAudioProfile audioProfile;
         [SerializeField] private WeaponVfxProfile vfxProfile;
@@ -53,9 +54,17 @@ namespace Fate.EditorTools
         [SerializeField] private GameObject editTarget;
         [SerializeField] private GameObject replacementMesh;
         [SerializeField] private int meshChoice = -1;
-        [SerializeField] private bool showFinishSlots, showPoints, showOptics, showOnCharacter, showOther;
+        [SerializeField] private bool showFinishSlots;
 
-        private readonly WeaponModelHandles _handles = new() { CanCreate = true };
+        /// <summary>Sub tabs of the Edit tab, under the always-visible gun picker.</summary>
+        private enum EditSection { Mesh, Finish, WeaponType, Audio, Vfx, Sockets, Optics, OnCharacter, Other }
+
+        private static readonly string[] EditSectionNames = { "Mesh", "Finish", "Weapon Type", "Audio", "VFX", "Sockets", "Optics", "On a Character", "Other" };
+
+        [SerializeField] private EditSection editSection;
+
+        // The Optics tab edits the optic and sight sockets, so the Sockets dropdown leaves them out.
+        private readonly WeaponModelHandles _handles = new() { CanCreate = true, IncludeOptics = false };
         private readonly Dictionary<WeaponModel, List<WeaponArchetype>> _users = new();
         private GameObject[] _modelPrefabs;
         private List<WeaponClass> _classes;
@@ -83,7 +92,7 @@ namespace Fate.EditorTools
             EditorApplication.projectChanged += ForgetPrefabs;
             PrefabStage.prefabStageOpened += HandleStageChanged;
             PrefabStage.prefabStageClosing += HandleStageChanged;
-            _handles.Picked += Repaint;
+            _handles.Picked += HandleSocketPicked;
 
             if (templateModel == null)
                 templateModel = AssetDatabase.LoadAssetAtPath<WeaponModel>(TemplateModelPath);
@@ -104,7 +113,7 @@ namespace Fate.EditorTools
             EditorApplication.projectChanged -= ForgetPrefabs;
             PrefabStage.prefabStageOpened -= HandleStageChanged;
             PrefabStage.prefabStageClosing -= HandleStageChanged;
-            _handles.Picked -= Repaint;
+            _handles.Picked -= HandleSocketPicked;
             _handles.FlushSaves();
         }
 
@@ -120,6 +129,18 @@ namespace Fate.EditorTools
             _modelPrefabs = null;
             _classes = null;
             _users.Clear();
+        }
+
+        /// <summary>A socket was picked (dropdown or Scene view dot): show the Sockets tab, like the Character Creator.</summary>
+        private void HandleSocketPicked()
+        {
+            if (_handles.Selected != null)
+            {
+                editSection = WeaponModelHandles.IsOpticSocket(_handles.Selected) ? EditSection.Optics : EditSection.Sockets;
+                GUIUtility.keyboardControl = 0;
+            }
+
+            Repaint();
         }
 
         private void HandleStageChanged(PrefabStage stage)
@@ -219,7 +240,7 @@ namespace Fate.EditorTools
             EditorGUILayout.LabelField("Make a new gun from a mesh.", EditorStyles.miniLabel);
             newName = EditorGUILayout.TextField(new GUIContent("Name", "Asset and folder name, e.g. M9_Pistol."), newName);
             mesh =(GameObject)EditorGUILayout.ObjectField(new GUIContent("Mesh", "The gun's model file or prefab. Barrel along +Z, up +Y."), mesh, typeof(GameObject), false);
-            templateModel = (WeaponModel)EditorGUILayout.ObjectField(new GUIContent("Copy points from", "Start the points (and in-hand / holster placement) where this gun has them. Empty = guess from the mesh bounds."), templateModel, typeof(WeaponModel), false);
+            templateModel = (WeaponModel)EditorGUILayout.ObjectField(new GUIContent("Copy sockets from", "Start the sockets (and in-hand / holster placement) where this gun has them. Empty = guess from the mesh bounds."), templateModel, typeof(WeaponModel), false);
             finish = WeaponLibraries.Popup(new GUIContent("Finish", "Materials for the gun, from the finish library."), finish, WeaponLibraries.Entries<WeaponFinish>().ToList(), "(mesh's own)");
 
             createArchetype = EditorGUILayout.Toggle(new GUIContent("Create weapon type", "Also make the weapon type (stats, sounds, effects) that uses the new gun - needed to carry it."), createArchetype);
@@ -254,7 +275,8 @@ namespace Fate.EditorTools
         /// <summary>A dropdown of every <see cref="WeaponClass"/> in the project.</summary>
         private WeaponClass ClassPopup(WeaponClass value)
         {
-            _classes ??= AssetDatabase.FindAssets("t:WeaponClass")
+            if (_classes is not { Count: > 0 })
+                _classes = AssetDatabase.FindAssets("t:WeaponClass")
                 .Select(guid => AssetDatabase.LoadAssetAtPath<WeaponClass>(AssetDatabase.GUIDToAssetPath(guid)))
                 .Where(c => c != null)
                 .OrderBy(c => c.name)
@@ -262,9 +284,17 @@ namespace Fate.EditorTools
             return WeaponLibraries.Popup(ClassLabel, value, _classes, "(none)");
         }
 
+        /// <summary>
+        /// The gun prefabs (every prefab under Assets/Fate with a <see cref="WeaponModel"/> on its
+        /// root). An empty result isn't kept: right after a domain reload or during an import the
+        /// asset database can briefly find nothing, and caching that left the pickers empty.
+        /// </summary>
         private void LoadModelPrefabs()
         {
-            _modelPrefabs ??= AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Fate" })
+            if (_modelPrefabs is { Length: > 0 })
+                return;
+
+            _modelPrefabs = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Fate" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid)))
                 .Where(go => go != null && go.GetComponent<WeaponModel>() != null)
                 .OrderBy(go => go.name)
@@ -274,13 +304,19 @@ namespace Fate.EditorTools
         /// <summary>Create tab, copy mode: a new gun that starts as a copy of an existing one and its weapon types.</summary>
         private void DrawCopy()
         {
-            EditorGUILayout.LabelField("Make a new gun as a copy of an existing one - prefab, points, finish, optics and its weapon types.", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("Make a new gun as a copy of an existing one - prefab, sockets, finish, optics and its weapon types.", EditorStyles.wordWrappedMiniLabel);
             newName = EditorGUILayout.TextField(new GUIContent("Name", "Asset and folder name, e.g. M9_Pistol."), newName);
 
             LoadModelPrefabs();
             int index = copySource != null ? Array.IndexOf(_modelPrefabs, copySource) : -1;
             string[] names = new[] { "(pick a gun)" }.Concat(_modelPrefabs.Select(go => go.name)).ToArray();
-            int picked = EditorGUILayout.Popup(new GUIContent("Copy of", "The gun to copy."), index + 1, names);
+            int picked;
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                picked = EditorGUILayout.Popup(new GUIContent("Copy of", "The gun to copy."), index + 1, names);
+                if (GUILayout.Button(new GUIContent("↻", "Look for guns again"), EditorStyles.miniButton, GUILayout.Width(24f)))
+                    _modelPrefabs = null;
+            }
             if (picked != index + 1)
                 SetCopySource(picked == 0 ? null : _modelPrefabs[picked - 1]);
 
@@ -348,41 +384,54 @@ namespace Fate.EditorTools
 
             WeaponModel model = EditModel(asset);
             bool open = model != asset;
-            if (!open)
+
+            // Like the Character Creator: outside Play mode you edit the open prefab (saved with
+            // it - Ctrl+S, or Auto Save), so picking a gun opens it. In Play mode edits go to the
+            // asset and to spawned guns right away.
+            if (!open && !Application.isPlaying)
             {
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    EditorGUILayout.LabelField(Application.isPlaying
-                        ? "Finish and effects apply to spawned guns right away."
-                        : "Open the prefab to drag points in the Scene view.", EditorStyles.miniLabel);
-                    if (GUILayout.Button("Open Prefab", EditorStyles.miniButton, GUILayout.Width(90f)))
-                        AssetDatabase.OpenAsset(asset.gameObject);
-                }
+                EditorGUILayout.HelpBox("This is the prefab asset - open it to edit.", MessageType.Info);
+                if (GUILayout.Button("Open Prefab"))
+                    AssetDatabase.OpenAsset(asset.gameObject);
+                return;
             }
 
-            DrawMesh(asset, model);
-            DrawFinish(asset, model);
-            DrawEffects(asset, model);
+            if (Application.isPlaying)
+                EditorGUILayout.LabelField("Live: changes go to the prefab and weapon type assets and to spawned guns right away.", EditorStyles.wordWrappedMiniLabel);
 
-            showPoints = EditorGUILayout.BeginFoldoutHeaderGroup(showPoints, "Points");
-            EditorGUILayout.EndFoldoutHeaderGroup();
-            if (showPoints)
-                DrawPoints(asset, model, open);
+            EditorGUILayout.Space(4f);
+            editSection = (EditSection)EditorTabs.Sub((int)editSection, EditSectionNames);
+            switch (editSection)
+            {
+                case EditSection.Mesh: DrawMesh(asset, model); break;
+                case EditSection.Finish: DrawFinish(asset, model); break;
+                case EditSection.WeaponType: DrawWeaponTypes(asset, model); break;
+                case EditSection.Audio: DrawEffectsTab(asset, DrawAudio, "sounds"); break;
+                case EditSection.Vfx: DrawEffectsTab(asset, DrawVfx, "effects"); break;
+                case EditSection.Sockets: DrawPoints(asset, model, open); break;
+                case EditSection.Optics: DrawOptics(asset, model, open); break;
+                case EditSection.OnCharacter: DrawOnCharacter(asset, model); break;
+                case EditSection.Other: DrawOther(model); break;
+            }
+        }
 
-            showOptics = EditorGUILayout.BeginFoldoutHeaderGroup(showOptics, "Optics");
-            EditorGUILayout.EndFoldoutHeaderGroup();
-            if (showOptics)
-                DrawOptics(model, open);
+        /// <summary>Audio / VFX tab: per weapon type using this gun (they each have their own).</summary>
+        private void DrawEffectsTab(WeaponModel asset, System.Action<WeaponArchetype> draw, string what)
+        {
+            List<WeaponArchetype> users = Users(asset);
+            if (users.Count == 0)
+            {
+                EditorGUILayout.HelpBox($"No weapon type uses this gun yet - {what} belong to a weapon type (Weapon Type tab).", MessageType.None);
+                return;
+            }
 
-            showOnCharacter = EditorGUILayout.BeginFoldoutHeaderGroup(showOnCharacter, "On a character");
-            EditorGUILayout.EndFoldoutHeaderGroup();
-            if (showOnCharacter)
-                DrawOnCharacter(asset, model);
-
-            showOther = EditorGUILayout.BeginFoldoutHeaderGroup(showOther, "Other");
-            EditorGUILayout.EndFoldoutHeaderGroup();
-            if (showOther)
-                DrawOther(model);
+            foreach (WeaponArchetype archetype in users)
+            {
+                if (users.Count > 1)
+                    EditorGUILayout.LabelField(archetype.DisplayName, EditorStyles.boldLabel);
+                draw(archetype);
+                EditorGUILayout.Space(4f);
+            }
         }
 
         /// <summary>The weapon prefabs in the project. Outside Play mode picking one opens it.</summary>
@@ -395,6 +444,8 @@ namespace Fate.EditorTools
             using (new EditorGUILayout.HorizontalScope())
             {
                 picked = EditorGUILayout.Popup("Gun", index + 1, names);
+                if (GUILayout.Button(new GUIContent("↻", "Look for guns again"), EditorStyles.miniButton, GUILayout.Width(24f)))
+                    _modelPrefabs = null;
                 using (new EditorGUI.DisabledScope(current == null))
                 {
                     if (GUILayout.Button(new GUIContent("Duplicate", "Make a new gun as a copy of this one (Create tab)."), EditorStyles.miniButton, GUILayout.Width(70f)))
@@ -450,7 +501,7 @@ namespace Fate.EditorTools
                 replacementMesh = (GameObject)EditorGUILayout.ObjectField(new GUIContent("Replace with", "A model file or prefab. Barrel along +Z, up +Y."), replacementMesh, typeof(GameObject), false);
                 using (new EditorGUI.DisabledScope(replacementMesh == null))
                 {
-                    if (GUILayout.Button(new GUIContent("Swap Mesh", "Replaces the art and keeps the gun's points, finish, optics on the gun body and everything else.")))
+                    if (GUILayout.Button(new GUIContent("Swap Mesh", "Replaces the art and keeps the gun's sockets, finish, optics on the gun body and everything else.")))
                     {
                         if (EditorUtility.DisplayDialog("Swap mesh",
                                 $"Replace '{current.name}' in {asset.name} with '{replacementMesh.name}'?\n\nGrips, sight, muzzle and casing port are kept where they are - move them onto the new mesh afterwards. Parts of the old mesh (its magazine, bolt, optics built into it) go with it.",
@@ -583,8 +634,8 @@ namespace Fate.EditorTools
 
             meshChoice = -1;
             replacementMesh = null;
-            showPoints = true;
-            string message = $"Swapped {asset.name}'s mesh for {newMesh.name}. Move the points (grips, sight, muzzle) onto it.";
+            editSection = EditSection.Sockets; // next step: move the sockets
+            string message = $"Swapped {asset.name}'s mesh for {newMesh.name}. Move the sockets (grips, sight, muzzle) onto it.";
             if (lost.Count > 0)
                 message += $"\n\nThese were part of the old mesh and need picking again: {string.Join(", ", lost)}.";
             EditorUtility.DisplayDialog("Mesh swapped", message, "OK");
@@ -726,7 +777,7 @@ namespace Fate.EditorTools
         /// Per weapon type using this gun: its settings (catalog, class, own finish), then separate
         /// Audio and VFX sections - each a shared profile plus per-slot changes. All live.
         /// </summary>
-        private void DrawEffects(WeaponModel asset, WeaponModel model)
+        private void DrawWeaponTypes(WeaponModel asset, WeaponModel model)
         {
             List<WeaponArchetype> users = Users(asset);
             if (users.Count == 0)
@@ -794,8 +845,6 @@ namespace Fate.EditorTools
                 }
             }
 
-            DrawAudio(archetype);
-            DrawVfx(archetype);
             EditorGUILayout.Space(4f);
         }
 
@@ -822,69 +871,186 @@ namespace Fate.EditorTools
             if (open)
             {
                 EditorGUILayout.LabelField("Scene view: click a dot (or Handle here) to drag it with the Move or Rotate tool. Barrel along +Z.", EditorStyles.wordWrappedMiniLabel);
-                _handles.ShowDots = EditorGUILayout.ToggleLeft("Show all points in the Scene view", _handles.ShowDots);
+                _handles.ShowDots = EditorGUILayout.ToggleLeft("Show all sockets in the Scene view", _handles.ShowDots);
                 _handles.CanCreate = true;
                 _handles.DrawList(model, new[] { model });
                 return;
             }
 
-            EditorGUILayout.LabelField("Numbers only - open the prefab (or use the Character Creator on a pawn) to drag them.", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("Numbers only in Play mode - stop and open the prefab (or use the Character Creator on a pawn) to drag them.", EditorStyles.wordWrappedMiniLabel);
             _handles.CanCreate = false;
             var targets = new List<WeaponModel> { asset };
             targets.AddRange(LiveWeapons().Where(w => w.Archetype.Model == asset).Select(w => w.Model));
             _handles.DrawList(asset, targets);
         }
 
-        private void DrawOptics(WeaponModel model, bool open)
+        /// <summary>
+        /// One optic at a time, like sockets: pick it, fit it (show only it), move it and its sight
+        /// with handles, set its cant. Aiming puts the optic's Sight socket on the camera with the
+        /// barrel down the view - so the sight's position is the ADS offset.
+        /// </summary>
+        private void DrawOptics(WeaponModel asset, WeaponModel model, bool open)
         {
-            EditorGUILayout.LabelField("Sight attachments; a weapon type picks one by name and only that one can be aimed through.", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("Sight attachments. A weapon type fits one by name and only that one is shown and aimed through. Aiming down sights puts the optic's Sight socket exactly on the camera, with the barrel pointing down the view - so where the sight sits is the ADS offset.", EditorStyles.wordWrappedMiniLabel);
+
+            var targets = new List<WeaponModel> { model };
+            if (!open)
+                targets.AddRange(LiveWeapons().Where(w => w.Archetype.Model == asset).Select(w => w.Model));
 
             var so = new SerializedObject(model);
             SerializedProperty optics = so.FindProperty("optics");
-            if (optics.arraySize > 0)
+            if (optics.arraySize == 0)
+            {
+                EditorGUILayout.HelpBox("No optics. The gun aims through the first sight in its Sights list, if it has one.", MessageType.None);
+            }
+            else
             {
                 string[] names = Enumerable.Range(0, optics.arraySize)
                     .Select(i => optics.GetArrayElementAtIndex(i).FindPropertyRelative("name").stringValue).ToArray();
                 int index = WeaponModelHandles.OpticIndex(so, _handles.Optic);
-                using (new EditorGUILayout.HorizontalScope())
+
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                 {
-                    int picked = EditorGUILayout.Popup(new GUIContent("Editing", "Which optic the Optic and Sight points are."), index, names);
-                    if (picked != index)
-                        _handles.Optic = names[picked];
-                    using (new EditorGUI.DisabledScope(!open))
+                    using (new EditorGUILayout.HorizontalScope())
                     {
-                        if (GUILayout.Button(new GUIContent("Fit", "Show only this optic, in its fitted pose, as a weapon type using it would."), EditorStyles.miniButton, GUILayout.Width(40f)))
-                            FitOptic(model, names[picked]);
+                        int picked = EditorGUILayout.Popup(new GUIContent("Optic", "Pick the optic to edit; it's fitted (the only one shown) while editing."), index, names);
+                        if (picked != index)
+                        {
+                            index = picked;
+                            _handles.Optic = names[picked];
+                            _handles.Selected = null;
+                            if (open)
+                                FitOptic(model, names[picked]);
+                            GUIUtility.keyboardControl = 0;
+                        }
+
+                        using (new EditorGUI.DisabledScope(!open))
+                        {
+                            if (GUILayout.Button(new GUIContent("Fit", "Show only this optic, in its fitted pose, as a weapon type using it would."), EditorStyles.miniButtonLeft, GUILayout.Width(40f)))
+                                FitOptic(model, names[index]);
+                            if (GUILayout.Button(new GUIContent("Remove", "Remove this optic and delete its object from the prefab."), EditorStyles.miniButtonRight, GUILayout.Width(60f)))
+                            {
+                                RemoveOptic(model, index);
+                                GUIUtility.ExitGUI();
+                            }
+                        }
+                    }
+
+                    SerializedProperty element = optics.GetArrayElementAtIndex(index);
+                    string users = string.Join(", ", Users(asset).Where(a => a.Optic == names[index] || (string.IsNullOrEmpty(a.Optic) && index == 0)).Select(a => a.DisplayName));
+                    EditorGUILayout.LabelField($"Fitted by: {(users.Length > 0 ? users : "no weapon type")}", EditorStyles.miniLabel);
+
+                    EditorGUI.BeginChangeCheck();
+                    string renamed = EditorGUILayout.DelayedTextField(new GUIContent("Name", "Weapon types pick their optic by this name."), names[index]);
+                    EditorGUILayout.PropertyField(element.FindPropertyRelative("setPose"), new GUIContent("Own fitted pose", "When fitted, move the optic to the pose below (the Optic handle edits it). Off: it stays where it is in the model."));
+                    EditorGUILayout.PropertyField(element.FindPropertyRelative("aimRotation"), new GUIContent("Cant while aiming", "Rotation applied while aiming through it, e.g. z = 45 for a canted optic; 0 when upright."));
+                    if (EditorGUI.EndChangeCheck())
+                    {
+                        if (renamed != names[index] && !string.IsNullOrWhiteSpace(renamed))
+                        {
+                            element.FindPropertyRelative("name").stringValue = renamed;
+                            _handles.Optic = renamed;
+                        }
+
+                        if (so.ApplyModifiedProperties())
+                            SaveIfAsset(model);
+                    }
+
+                    EditorGUILayout.Space(2f);
+                    _handles.DrawPoint(model, targets, WeaponModelHandles.OpticKey, "Optic");
+                    EditorGUILayout.Space(2f);
+                    _handles.DrawPoint(model, targets, WeaponModelHandles.SightKey, "Sight (goes on the camera when aiming)");
+
+                    using (new EditorGUI.DisabledScope(SceneView.lastActiveSceneView == null || WeaponModelHandles.Resolve(model, WeaponModelHandles.SightKey, _handles.Optic) == null))
+                    {
+                        if (GUILayout.Button(new GUIContent("Look Through Sight", "Put the Scene view camera on the sight, looking down the barrel - roughly the aim-down-sights view (the game's aim field of view may differ). Press again after moving the sight.")))
+                            LookThroughSight(model);
                     }
                 }
             }
 
-            EditorGUILayout.PropertyField(optics, new GUIContent("Optic list"), true);
-            if (so.ApplyModifiedProperties())
-                SaveIfAsset(model);
-
             if (!open)
             {
-                EditorGUILayout.LabelField("Open the prefab to add optics from its parts.", EditorStyles.miniLabel);
+                EditorGUILayout.LabelField("Stop Play mode and open the prefab to add or remove optics.", EditorStyles.miniLabel);
                 return;
+            }
+
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Add an optic", EditorStyles.boldLabel);
+            newOpticName = EditorGUILayout.TextField(new GUIContent("Name", "Weapon types pick their optic by this name."), newOpticName);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                newOpticModel = (GameObject)EditorGUILayout.ObjectField(new GUIContent("Model", "An optic prefab or model file. Placed on top of the gun; drag it into place with the Optic handle."), newOpticModel, typeof(GameObject), false);
+                using (new EditorGUI.DisabledScope(newOpticModel == null || string.IsNullOrWhiteSpace(newOpticName)))
+                {
+                    if (GUILayout.Button("Add Optic", EditorStyles.miniButton, GUILayout.Width(80f)))
+                        AddOpticFromModel(model, newOpticModel, newOpticName);
+                }
             }
 
             Transform selected = Selection.activeTransform;
             bool canAdd = selected != null && selected != model.transform && selected.IsChildOf(model.transform);
-            using (new EditorGUILayout.HorizontalScope())
+            using (new EditorGUI.DisabledScope(!canAdd || string.IsNullOrWhiteSpace(newOpticName)))
             {
-                newOpticName = EditorGUILayout.TextField(newOpticName);
-                using (new EditorGUI.DisabledScope(!canAdd || string.IsNullOrWhiteSpace(newOpticName)))
-                {
-                    if (GUILayout.Button(new GUIContent("Add Optic From Selection", "The selected object becomes the optic; a sight point is added on top of it to drag into place."), EditorStyles.miniButton))
-                        AddOptic(model, selected, newOpticName);
-                }
+                if (GUILayout.Button(new GUIContent("Use Selected Object As Optic", "The selected object (already in the prefab) becomes the optic; a sight socket is added on top of it."), EditorStyles.miniButton))
+                    AddOptic(model, selected, newOpticName);
             }
+        }
+
+        /// <summary>Instantiates <paramref name="opticModel"/> on top of the gun and makes it an optic.</summary>
+        private void AddOpticFromModel(WeaponModel model, GameObject opticModel, string opticName)
+        {
+            // On top of the gun body, a little behind the middle (measured before the optic exists).
+            Bounds gun = MeshCandidates(model).SelectMany(c => c.GetComponentsInChildren<Renderer>(true)).Select(r => r.bounds)
+                .DefaultIfEmpty(new Bounds(model.transform.position, Vector3.one * 0.2f))
+                .Aggregate((a, b) => { a.Encapsulate(b); return a; });
+
+            var instance = PrefabUtility.InstantiatePrefab(opticModel, model.transform) as GameObject;
+            if (instance == null)
+                instance = Instantiate(opticModel, model.transform);
+            Undo.RegisterCreatedObjectUndo(instance, "Add optic");
+            instance.name = opticName;
+            instance.transform.SetPositionAndRotation(new Vector3(gun.center.x, gun.max.y, gun.center.z) - model.transform.forward * gun.extents.z * 0.2f, model.transform.rotation);
+
+            AddOptic(model, instance.transform, opticName, ownPose: true);
+            FitOptic(model, opticName);
+            _handles.Selected = WeaponModelHandles.OpticKey; // first: drag the optic into place
+        }
+
+        private void RemoveOptic(WeaponModel model, int index)
+        {
+            WeaponModel.Optic optic = model.Optics[index];
+            if (!EditorUtility.DisplayDialog("Remove Optic", $"Remove the optic '{optic.name}' and delete its object from the prefab? Weapon types fitting it fall back to the first optic.", "Remove", "Cancel"))
+                return;
+
+            var so = new SerializedObject(model);
+            so.FindProperty("optics").DeleteArrayElementAtIndex(index);
+            so.ApplyModifiedProperties();
+            if (optic.root != null && optic.root != model.transform && optic.root.IsChildOf(model.transform))
+                Undo.DestroyObjectImmediate(optic.root.gameObject);
+            _handles.Selected = null;
+            _handles.Optic = model.Optics.Count > 0 ? model.Optics[0].name : null;
+            SceneView.RepaintAll();
+        }
+
+        /// <summary>Puts the Scene view camera on the sight, looking down the barrel (roughly the ADS view).</summary>
+        private void LookThroughSight(WeaponModel model)
+        {
+            Transform sight = WeaponModelHandles.Resolve(model, WeaponModelHandles.SightKey, _handles.Optic);
+            SceneView view = SceneView.lastActiveSceneView;
+            if (sight == null || view == null)
+                return;
+
+            var eye = new GameObject("[Look Through Sight]") { hideFlags = HideFlags.HideAndDontSave };
+            eye.transform.SetPositionAndRotation(sight.position, Quaternion.LookRotation(model.Muzzle.forward, model.transform.up));
+            view.AlignViewToObject(eye.transform);
+            DestroyImmediate(eye);
+            view.Repaint();
         }
 
         private void DrawOnCharacter(WeaponModel asset, WeaponModel model)
         {
-            EditorGUILayout.LabelField("Easiest to tune visually in the Character Creator (Weapon > Model).", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("Easiest to tune visually in the Character Creator (Weapon Preview → Model tuning).", EditorStyles.wordWrappedMiniLabel);
             var so = new SerializedObject(model);
             string[] fields = { "inHandOffset", "holsterPosition", "holsterRotation", "holsterOverrides" };
             foreach (string field in fields)
@@ -918,7 +1084,7 @@ namespace Fate.EditorTools
                 SaveIfAsset(model);
         }
 
-        private void AddOptic(WeaponModel model, Transform root, string opticName)
+        private void AddOptic(WeaponModel model, Transform root, string opticName, bool ownPose = false)
         {
             var sight = new GameObject($"{opticName}_Sight");
             Undo.RegisterCreatedObjectUndo(sight, "Add optic");
@@ -936,13 +1102,15 @@ namespace Fate.EditorTools
             added.FindPropertyRelative("name").stringValue = opticName;
             added.FindPropertyRelative("root").objectReferenceValue = root;
             added.FindPropertyRelative("sight").objectReferenceValue = point;
-            added.FindPropertyRelative("setPose").boolValue = false;
+            added.FindPropertyRelative("setPose").boolValue = ownPose;
+            added.FindPropertyRelative("position").vector3Value = root.localPosition;
+            added.FindPropertyRelative("rotation").vector3Value = root.localEulerAngles;
             added.FindPropertyRelative("aimRotation").vector3Value = Vector3.zero;
             so.ApplyModifiedProperties();
 
             _handles.Optic = opticName;
             _handles.Selected = WeaponModelHandles.SightKey;
-            showPoints = true;
+            editSection = EditSection.Optics; // next step: move the sight
             SceneView.RepaintAll();
         }
 
@@ -1041,7 +1209,7 @@ namespace Fate.EditorTools
             _handles.Selected = null;
             _handles.Optic = null;
             AssetDatabase.OpenAsset(prefab);
-            Debug.Log($"Weapon Creator: made {prefabPath}. Drag its points into place, then add its weapon type to a pawn's starting weapons (or a loadout) to carry it.", prefab);
+            Debug.Log($"Weapon Creator: made {prefabPath}. Drag its sockets into place, then add its weapon type to a pawn's starting weapons (or a loadout) to carry it.", prefab);
         }
 
         /// <summary>

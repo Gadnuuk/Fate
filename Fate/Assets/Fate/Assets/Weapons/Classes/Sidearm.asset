@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: Sidearm
   preferredMounts:
-  - {fileID: 11400000, guid: c2088146e469da74e9b2eee867763fad, type: 2}
+  - {fileID: 11400000, guid: 4c9a69f1a46685143b49684205562157, type: 2}

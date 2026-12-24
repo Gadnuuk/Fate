@@ -16,6 +16,9 @@ MonoBehaviour:
   displayName: P6 SMG
   weaponClass: {fileID: 11400000, guid: 01bfd7cbb9ec41d42ad59ab21f3196fc, type: 2}
   model: {fileID: 4878209931228057909, guid: 95070f6cf7b710748a13cd37ad97e008, type: 3}
+  optic: 
+  overrideInHandOffset: 0
+  inHandOffset: {x: 0, y: 0, z: 0}
   baseStats:
     damage: 10
     impactForce: 1000

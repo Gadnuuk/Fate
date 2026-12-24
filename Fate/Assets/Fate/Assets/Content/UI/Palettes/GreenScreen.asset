@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GreenScreen
   m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.UIStyle.UIPalette
   displayName: Green Screen
-  theme: {fileID: 0}
+  theme: {fileID: -4733365628477956816, guid: a81e83f2d8c73b243bb8c7581f297279, type: 3}
   background: {r: 0.01176471, g: 0.03529412, b: 0.01568627, a: 1}
   backdrop: {r: 0.01176471, g: 0.03529412, b: 0.01568627, a: 0.8}
   surface: {r: 0.02745098, g: 0.0745098, b: 0.03921569, a: 0.95}

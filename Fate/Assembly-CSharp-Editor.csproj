@@ -71,12 +71,14 @@
     <Compile Include="Assets\Fate\Scripts\Systems\Weapons\Editor\WeaponCatalogEditors.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\EventsTimelineModel.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\PlayeblePanel.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Character\Editor\CharacterCreatorWindow.Inventory.cs" />
     <Compile Include="Assets\Synty\SyntyPackageHelper\Editor\SyntyPackageHelperConfig.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\AnimatorFloatCurvesView.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\EventMarkerModel.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\EventsController.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Weapons\Editor\WeaponLibrariesWindow.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\v3.2\RIG\Editor\RigList_EDITOR.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Character\Editor\CharacterCreatorWindow.Focus.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Weapons\Editor\WeaponGripAxesMigration.cs" />
     <Compile Include="Assets\Synty\PolygonGeneric\Shaders\InterfaceOverrides\Editor\polygonShader_UI.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\CurvesEventsView.cs" />
@@ -86,7 +88,9 @@
     <Compile Include="Assets\Fate\Scripts\Editor\FatePawnBrowserWindow.cs" />
     <Compile Include="Assets\Synty\SyntyPackageHelper\Editor\SyntyPackageHelper.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Weapons\Editor\GrenadeCreatorWindow.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Character\Editor\CharacterCreatorWindow.HandsToGun.cs" />
     <Compile Include="Assets\Fate\Scripts\Editor\FateAssetPickerWindow.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Character\Editor\CharacterCreatorWindow.Discard.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Utilities\Editor\SceneReferenceDrawer.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Character\Editor\CharacterModelSwap.cs" />
     <Compile Include="Assets\Synty\PolygonGeneric\Shaders\InterfaceOverrides\Editor\PolygonShaderGUI.cs" />

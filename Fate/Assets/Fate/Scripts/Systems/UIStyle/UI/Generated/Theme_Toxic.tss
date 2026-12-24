@@ -1,0 +1,5 @@
+/* GENERATED from the UIPalette "Toxic" by UIPaletteGenerator - do not edit by hand.
+   Unity's default control styles, then the palette variables, then the Fate look that uses them. */
+@import url("unity-theme://default");
+@import url("Palette_Toxic.uss");
+@import url("/Assets/Fate/Scripts/Systems/UIStyle/UI/FateCommon.uss");

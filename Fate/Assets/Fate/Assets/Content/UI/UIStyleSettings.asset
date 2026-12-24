@@ -16,4 +16,16 @@ MonoBehaviour:
   palettes:
   - {fileID: 11400000, guid: 51e5cfa6651b4a58a9114b022a5f847e, type: 2}
   - {fileID: 11400000, guid: a6759a4a1033406b85990e5ecf3ada2c, type: 2}
+  - {fileID: 11400000, guid: 512d3710cf5a40b590cd738132193e81, type: 2}
+  - {fileID: 11400000, guid: 1f0a041f8a8d4e6085b8ed2ce93d6490, type: 2}
+  - {fileID: 11400000, guid: 8287cf0e6e0f49748c58889c4a50d19e, type: 2}
+  - {fileID: 11400000, guid: c93674e90b824e57adfb53812f4cfff6, type: 2}
+  - {fileID: 11400000, guid: 90679c9f27bf44259f74366d1abf7a29, type: 2}
+  - {fileID: 11400000, guid: 275cd8e9ab8a4f639db9841905ea7748, type: 2}
+  - {fileID: 11400000, guid: 8b389436a24b4906896d1f8b5bc873e0, type: 2}
+  - {fileID: 11400000, guid: 248f7b8353b74748a5102cbe15133604, type: 2}
+  - {fileID: 11400000, guid: a7798ced954f4f99ba085b39b4e831c6, type: 2}
+  - {fileID: 11400000, guid: 41761618d65745af9a04616d6c7d8a4d, type: 2}
+  - {fileID: 11400000, guid: 1239469487354d6685778cb60cee9bbf, type: 2}
+  - {fileID: 11400000, guid: 6f80b4edb39f4b519bde66529da6d9e6, type: 2}
   panelSettings: {fileID: 11400000, guid: a8700e7ea7f54b347ac0128d6df34716, type: 2}

@@ -64,7 +64,15 @@ namespace Fate.Systems.Weapons
         [Tooltip("Colliders with this tag count as characters (flesh impacts, IsCharacter).")]
         [SerializeField] private string characterTag = "HitBox";
 
+        [Header("Sprint")]
+        [Tooltip("Optional (found on the character if empty). Firing stops sprinting and blocks it while shooting.")]
+        [SerializeField] private CharacterMotor motor;
+
+        [Tooltip("Seconds after the last shot before sprinting can start again.")]
+        [SerializeField] private float sprintRecoveryTime = 0.35f;
+
         private ICharacterInput _input;
+        private float _sprintBlockedUntil;
         private Transform _self;
         private float _nextShotTime;
         private int _burstRemaining;
@@ -90,6 +98,14 @@ namespace Fate.Systems.Weapons
             _input = CharacterInputSource.Find(this);
             var character = GetComponentInParent<CharacterController>();
             _self = character != null ? character.transform : transform.root;
+            if (motor == null)
+                motor = _self.GetComponentInChildren<CharacterMotor>(true);
+        }
+
+        private void OnDisable()
+        {
+            if (motor != null)
+                motor.SprintBlocked = false;
         }
 
         private void Update()
@@ -97,6 +113,14 @@ namespace Fate.Systems.Weapons
             if (DrivenExternally || switcher == null)
                 return;
 
+            TickTrigger();
+
+            if (motor != null)
+                motor.SprintBlocked = Time.time < _sprintBlockedUntil || _burstRemaining > 0;
+        }
+
+        private void TickTrigger()
+        {
             if (!_input.FireHeld)
                 _dryFireLatched = false;
 
@@ -136,8 +160,13 @@ namespace Fate.Systems.Weapons
                     break;
 
                 case WeaponFireMode.Automatic:
-                    if (ready && _input.FireHeld)
-                        Fire(weapon);
+                    if (_input.FireHeld)
+                    {
+                        // Keep sprint blocked between shots, however slow the weapon fires.
+                        BlockSprint();
+                        if (ready)
+                            Fire(weapon);
+                    }
                     break;
 
                 case WeaponFireMode.Burst:
@@ -152,8 +181,11 @@ namespace Fate.Systems.Weapons
             }
         }
 
+        private void BlockSprint() => _sprintBlockedUntil = Time.time + sprintRecoveryTime;
+
         private void Fire(CarriedWeapon weapon)
         {
+            BlockSprint();
             WeaponStats stats = weapon.Stats;
             _nextShotTime = Time.time + Mathf.Max(0.01f, stats.fireInterval);
 

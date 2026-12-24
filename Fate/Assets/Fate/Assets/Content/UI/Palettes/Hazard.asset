@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Hazard
   m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.UIStyle.UIPalette
   displayName: Hazard
-  theme: {fileID: 0}
+  theme: {fileID: -4733365628477956816, guid: 4a7f11d0d876ba746ab4c683f1327928, type: 3}
   background: {r: 0.05098039, g: 0.05098039, b: 0.04313725, a: 1}
   backdrop: {r: 0.05098039, g: 0.05098039, b: 0.04313725, a: 0.78}
   surface: {r: 0.09019608, g: 0.09019608, b: 0.07843137, a: 0.95}

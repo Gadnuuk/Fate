@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AmberMono
   m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.UIStyle.UIPalette
   displayName: Amber Mono
-  theme: {fileID: 0}
+  theme: {fileID: -4733365628477956816, guid: ab6d249321c68314e9b7ac0c33c249fe, type: 3}
   background: {r: 0.04313725, g: 0.02745098, b: 0.007843137, a: 1}
   backdrop: {r: 0.04313725, g: 0.02745098, b: 0.007843137, a: 0.8}
   surface: {r: 0.08627451, g: 0.05490196, b: 0.01568627, a: 0.95}

@@ -231,7 +231,12 @@ namespace Fate.Systems.InputActions
                 keys -= 1f;
 
             float mouse = 0f;
-            if (definition.MouseAxis != MouseAxis.None)
+            if (definition.MouseAxis == MouseAxis.ScrollWheel)
+            {
+                // Discrete notches, not motion - a rate would make one notch read differently at different frame rates.
+                mouse = Input.mouseScrollDelta.y * definition.MouseSensitivity;
+            }
+            else if (definition.MouseAxis != MouseAxis.None)
             {
                 float frameSeconds = Mathf.Max(Time.unscaledDeltaTime, 0.0001f);
                 mouse = ReadMouseAxis(definition.MouseAxis) * definition.MouseSensitivity / (frameSeconds * MouseReferenceFrameRate);

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Glacier
   m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.UIStyle.UIPalette
   displayName: Glacier
-  theme: {fileID: 0}
+  theme: {fileID: -4733365628477956816, guid: 53add5edabb42be48b5a4b6fe4a1a632, type: 3}
   background: {r: 0.02745098, g: 0.0627451, b: 0.08627451, a: 1}
   backdrop: {r: 0.02745098, g: 0.0627451, b: 0.08627451, a: 0.72}
   surface: {r: 0.05098039, g: 0.1019608, b: 0.1333333, a: 0.94}

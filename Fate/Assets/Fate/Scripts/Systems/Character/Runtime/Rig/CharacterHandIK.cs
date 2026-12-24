@@ -36,6 +36,12 @@ namespace Fate.Systems.Character
 
         private Transform _upper, _lower, _end;
 
+        // The arm's pose from just before the last solve - what the animation put there, and what
+        // anything placed before the IK (e.g. the gun on the hand slot) was placed from.
+        private readonly Vector3[] _unsolvedPositions = new Vector3[3];
+        private readonly Quaternion[] _unsolvedRotations = new Quaternion[3];
+        private bool _hasUnsolved;
+
         public Transform Target { get => target; set => target = value; }
         public float Weight { get => weight; set => weight = Mathf.Clamp01(value); }
 
@@ -57,6 +63,20 @@ namespace Fate.Systems.Character
         {
             position = grip.position + grip.rotation * positionOffset;
             rotation = grip.rotation * Quaternion.Euler(rotationOffset);
+        }
+
+        /// <summary>
+        /// The world pose <paramref name="bone"/> (upper arm, lower arm or hand) had just before the
+        /// last solve. Tools converting a world position into a socket on an IK'd bone need this:
+        /// the socket is applied to the animated bone, not the IK-bent one, so using the bent pose
+        /// makes the gun and the hand chase each other.
+        /// </summary>
+        public bool TryGetUnsolvedPose(Transform bone, out Vector3 position, out Quaternion rotation)
+        {
+            int index = !_hasUnsolved || bone == null ? -1 : bone == _upper ? 0 : bone == _lower ? 1 : bone == _end ? 2 : -1;
+            position = index >= 0 ? _unsolvedPositions[index] : default;
+            rotation = index >= 0 ? _unsolvedRotations[index] : default;
+            return index >= 0;
         }
 
         private void Awake() => ResolveBones();
@@ -86,7 +106,15 @@ namespace Fate.Systems.Character
             if (_upper == null)
                 ResolveBones();
             if (goalTarget == null || _upper == null || _lower == null || _end == null || goalWeight <= 0f)
+            {
+                _hasUnsolved = false;
                 return;
+            }
+
+            _unsolvedPositions[0] = _upper.position; _unsolvedRotations[0] = _upper.rotation;
+            _unsolvedPositions[1] = _lower.position; _unsolvedRotations[1] = _lower.rotation;
+            _unsolvedPositions[2] = _end.position; _unsolvedRotations[2] = _end.rotation;
+            _hasUnsolved = true;
 
             GoalFor(goalTarget, out Vector3 goalPosition, out Quaternion endTargetRotation);
             Vector3 goal = Vector3.Lerp(_end.position, goalPosition, positionWeight * goalWeight);

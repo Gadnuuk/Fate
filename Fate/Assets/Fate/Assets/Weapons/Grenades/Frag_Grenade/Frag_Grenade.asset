@@ -17,8 +17,6 @@ MonoBehaviour:
   icon: {fileID: 0}
   projectile: {fileID: 8527035094002162198, guid: 62305f93a0d5f1c408888822272adf84, type: 3}
   stats:
-    maxCarried: 3
-    throwCooldown: 0.8
     throwSpeed: 18
     throwAngle: 8
     inheritVelocity: 0.6
@@ -62,3 +60,14 @@ MonoBehaviour:
   finish: {fileID: 0}
   audioProfile: {fileID: 11400000, guid: 3d47bdfbaff144c2ae40664fff743b33, type: 2}
   vfxProfile: {fileID: 11400000, guid: 291363ca6c081aa4a849be7c9e6bc38a, type: 2}
+  effectOverrides:
+    grenadeReady: {fileID: 0}
+    grenadeThrow: {fileID: 0}
+    grenadeFuse: {fileID: 0}
+    grenadeBounce: {fileID: 0}
+    grenadeStick: {fileID: 0}
+    grenadeDetonation: {fileID: 0}
+    grenadeTrail: {fileID: 0}
+    grenadeBlast: {fileID: 0}
+    grenadeScorch: {fileID: 0}
+    grenadeLingering: {fileID: 0}

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d3559a831ead664f961e51ee03c5729, type: 3}
   m_Name: FatePlayer_Base_Body
   m_EditorClassIdentifier: 
-  attachmentPoints:
+  sockets:
   - name: PistolSotObject
     bone: 2
     position: {x: -0.31387478, y: 9.883671, z: -0.0000104904175}
@@ -27,8 +27,8 @@ MonoBehaviour:
     rotation: {x: -0.000010245283, y: 0, z: 0}
   - name: RightHandSlotPivot
     bone: 18
-    position: {x: 6.25, y: -0.000013462035, z: -4.7}
-    rotation: {x: 359.3305, y: 108.19, z: 273.8}
+    position: {x: -2.917095, y: -0.026345178, z: -4.5681973}
+    rotation: {x: 359.3305, y: 108.18999, z: 273.8}
   - name: SMGSlotObject
     bone: 54
     position: {x: -11.965015, y: -16.03054, z: 4.8413277}
@@ -43,11 +43,11 @@ MonoBehaviour:
     rotation: {x: 27.826523, y: 89.99997, z: 219.73993}
   handGripsSet: 1
   rightHandGrip:
-    position: {x: -0.0582444, y: 0.1974953, z: -0.014754497}
-    rotation: {x: 335.84, y: 180, z: 180}
+    position: {x: 0.086703755, y: -0.028317045, z: 0.06592412}
+    rotation: {x: 75.07925, y: 60.52803, z: 194.88676}
   leftHandGrip:
-    position: {x: 0.024664242, y: 0.015028965, z: 0.06}
-    rotation: {x: 10.199963, y: 273.4766, z: 324.98456}
+    position: {x: -0.05256034, y: -0.010551565, z: 0.014440256}
+    rotation: {x: 338.9, y: 346.3, z: 170.82364}
   colliderHeight: 1.7511163
   colliderRadius: 0.30902052
   crouchColliderHeight: 1.0300684

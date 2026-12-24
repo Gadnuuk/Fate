@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sovereign
   m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.UIStyle.UIPalette
   displayName: Sovereign
-  theme: {fileID: 0}
+  theme: {fileID: -4733365628477956816, guid: 771df8d3bbf406f46a97f1a86bb09792, type: 3}
   background: {r: 0.03921569, g: 0.05490196, b: 0.1019608, a: 1}
   backdrop: {r: 0.03921569, g: 0.05490196, b: 0.1019608, a: 0.75}
   surface: {r: 0.06666667, g: 0.09019608, b: 0.1607843, a: 0.95}

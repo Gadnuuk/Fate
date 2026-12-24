@@ -1,0 +1,50 @@
+/* GENERATED from the UIPalette "Hazard" by UIPaletteGenerator - do not edit by hand.
+   Change colors on the palette asset (Fate > UI Style > All Palettes). */
+
+:root {
+    --fate-background: rgba(13, 13, 11, 1);
+    --fate-background-soft: rgba(13, 13, 11, 0.18);
+    --fate-background-muted: rgba(13, 13, 11, 0.55);
+    --fate-backdrop: rgba(13, 13, 11, 0.78);
+    --fate-backdrop-soft: rgba(13, 13, 11, 0.14);
+    --fate-backdrop-muted: rgba(13, 13, 11, 0.429);
+    --fate-surface: rgba(23, 23, 20, 0.95);
+    --fate-surface-soft: rgba(23, 23, 20, 0.171);
+    --fate-surface-muted: rgba(23, 23, 20, 0.523);
+    --fate-surface-raised: rgba(34, 34, 29, 1);
+    --fate-surface-raised-soft: rgba(34, 34, 29, 0.18);
+    --fate-surface-raised-muted: rgba(34, 34, 29, 0.55);
+    --fate-primary: rgba(255, 212, 0, 1);
+    --fate-primary-soft: rgba(255, 212, 0, 0.18);
+    --fate-primary-muted: rgba(255, 212, 0, 0.55);
+    --fate-secondary: rgba(242, 242, 233, 1);
+    --fate-secondary-soft: rgba(242, 242, 233, 0.18);
+    --fate-secondary-muted: rgba(242, 242, 233, 0.55);
+    --fate-tertiary: rgba(107, 106, 92, 1);
+    --fate-tertiary-soft: rgba(107, 106, 92, 0.18);
+    --fate-tertiary-muted: rgba(107, 106, 92, 0.55);
+    --fate-text: rgba(242, 242, 233, 1);
+    --fate-text-soft: rgba(242, 242, 233, 0.18);
+    --fate-text-muted: rgba(242, 242, 233, 0.55);
+    --fate-text-muted: rgba(163, 162, 145, 1);
+    --fate-text-muted-soft: rgba(163, 162, 145, 0.18);
+    --fate-text-muted-muted: rgba(163, 162, 145, 0.55);
+    --fate-text-disabled: rgba(94, 93, 82, 1);
+    --fate-text-disabled-soft: rgba(94, 93, 82, 0.18);
+    --fate-text-disabled-muted: rgba(94, 93, 82, 0.55);
+    --fate-success: rgba(61, 220, 132, 1);
+    --fate-success-soft: rgba(61, 220, 132, 0.18);
+    --fate-success-muted: rgba(61, 220, 132, 0.55);
+    --fate-warning: rgba(255, 138, 0, 1);
+    --fate-warning-soft: rgba(255, 138, 0, 0.18);
+    --fate-warning-muted: rgba(255, 138, 0, 0.55);
+    --fate-danger: rgba(255, 61, 46, 1);
+    --fate-danger-soft: rgba(255, 61, 46, 0.18);
+    --fate-danger-muted: rgba(255, 61, 46, 0.55);
+    --fate-border: rgba(255, 212, 0, 0.25);
+    --fate-border-soft: rgba(255, 212, 0, 0.045);
+    --fate-border-muted: rgba(255, 212, 0, 0.138);
+
+    --fate-radius: 0px;
+    --fate-border-width: 2px;
+}

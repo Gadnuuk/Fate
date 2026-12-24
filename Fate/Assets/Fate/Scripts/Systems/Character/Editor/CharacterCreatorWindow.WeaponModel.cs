@@ -28,7 +28,7 @@ namespace Fate.EditorTools
             WeaponModel shown = ShownModel(archetype, carrier, switcher, out WeaponMount mount, out bool inHand);
             List<WeaponModel> targets = ModelTargets(asset);
             _modelHandles.Optic = archetype.Optic;
-            _modelHandles.ShowDots = s_showAllHandles;
+            _modelHandles.ShowDots = true; // the Weapon Preview tab's show / hide gates all of its Scene drawing
 
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
@@ -46,16 +46,124 @@ namespace Fate.EditorTools
                 {
                     EditorGUILayout.HelpBox(Application.isPlaying
                         ? "This pawn isn't carrying this weapon - numbers only."
-                        : "Turn on the weapon preview below to see and drag the gun's points.", MessageType.None);
+                        : "Turn on the weapon preview above to see and drag the gun's sockets.", MessageType.None);
                 }
 
-                DrawInHandOffset(archetype, targets, shown != null && inHand);
+                bool aiming = shown != null && inHand && IsAimingShown();
+                _modelHandles.SightFixedToEye = aiming;
+                if (aiming && _handle == InHandHandle)
+                    _handle = NoHandle;
+
+                DrawInHandOffset(archetype, targets, shown != null && inHand && !aiming);
+                DrawAdsPosition(aiming);
                 DrawHolsterPose(archetype, targets, shown != null && !inHand ? mount : null);
 
                 EditorGUILayout.Space(2f);
-                EditorGUILayout.LabelField("Points", EditorStyles.miniBoldLabel);
+                EditorGUILayout.LabelField("Sockets", EditorStyles.miniBoldLabel);
                 _modelHandles.DrawList(shown != null ? shown : asset, targets);
+
+                DrawOpticTuning(archetype, asset, targets);
             }
+        }
+
+        // --- ADS ----------------------------------------------------------------------------------
+
+        /// <summary>Aiming down sights right now: the edit-mode preview's ADS switch, or the live pawn aiming.</summary>
+        private bool IsAimingShown()
+        {
+            if (!Application.isPlaying)
+                return _preview.Running && _preview.Aiming;
+            var ads = _pawn != null ? _pawn.GetComponentInChildren<WeaponAimDownSights>(true) : null;
+            return ads != null && ads.IsAiming;
+        }
+
+        private void DrawAdsPosition(bool aiming)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField(new GUIContent("ADS position", "Aiming holds the sight on the eye, so the gun's place in the aimed view comes from where the sight sits on the gun. This handle drags the gun in the aimed view and moves the Sight socket to match."),
+                    new GUIContent(aiming ? "drag the gun in the aimed view" : "aim (preview ADS, or aim in Play mode) to drag"), EditorStyles.miniLabel);
+                HandleToggle(AdsHandle, aiming, "Drag the gun while aiming down sights; the Sight socket moves so it stays there.");
+            }
+        }
+
+        /// <summary>
+        /// Drags the aimed gun: the sight must stay on the eye, so moving the gun by d means the
+        /// sight sits d the other way on the gun. Writes the Sight socket on every copy.
+        /// </summary>
+        private void AdsScene(WeaponModel shown, List<WeaponModel> targets)
+        {
+            Vector3 position = shown.transform.position;
+            if (_handle != AdsHandle)
+            {
+                PickDot(position, "ADS position", AdsHandle);
+                return;
+            }
+
+            Transform sight = WeaponModelHandles.Resolve(shown, WeaponModelHandles.SightKey, _modelHandles.Optic);
+            if (sight == null || sight.parent == null)
+                return;
+
+            EditorGUI.BeginChangeCheck();
+            Vector3 moved = Handles.PositionHandle(position, Tools.pivotRotation == PivotRotation.Local ? shown.transform.rotation : Quaternion.identity);
+            Handles.Label(moved + Vector3.up * HandleUtility.GetHandleSize(moved) * 0.2f, "ADS position");
+            if (!EditorGUI.EndChangeCheck())
+                return;
+
+            Vector3 sightWorld = sight.position - (moved - position);
+            _modelHandles.WritePoint(targets, WeaponModelHandles.SightKey, sight.parent.InverseTransformPoint(sightWorld), sight.localRotation);
+            if (GUIUtility.hotControl == 0)
+                _modelHandles.FlushSaves();
+        }
+
+        // --- Optic --------------------------------------------------------------------------------
+
+        /// <summary>Which of the gun's optics this weapon type fits, and that optic's cant while aiming.</summary>
+        private void DrawOpticTuning(WeaponArchetype archetype, WeaponModel asset, List<WeaponModel> targets)
+        {
+            if (asset.Optics.Count == 0)
+                return;
+
+            EditorGUILayout.Space(2f);
+            EditorGUILayout.LabelField("Optic", EditorStyles.miniBoldLabel);
+            string[] names = asset.Optics.Select(o => o.name).ToArray();
+            int index = Mathf.Max(0, System.Array.IndexOf(names, archetype.Optic));
+
+            int picked = EditorGUILayout.Popup(new GUIContent("Fitted optic", "Which of the gun's optics this weapon type uses (only it is shown and aimed through). Changes the weapon type asset. Add or remove optics in the Weapon Creator."), index, names);
+            if (picked != index)
+            {
+                var so = new SerializedObject(archetype);
+                so.FindProperty("optic").stringValue = names[picked];
+                so.ApplyModifiedProperties();
+                EditorUtility.SetDirty(archetype);
+                _modelHandles.Optic = names[picked];
+                RefitOptic(archetype, targets);
+                index = picked;
+            }
+
+            EditorGUI.BeginChangeCheck();
+            Vector3 cant = EditorGUILayout.Vector3Field(new GUIContent("Cant while aiming", "Rotation applied while aiming through this optic, e.g. z = 45 for a canted optic. Changes the gun's prefab."), asset.Optics[index].aimRotation);
+            if (EditorGUI.EndChangeCheck())
+            {
+                int i = index;
+                _modelHandles.EditFields(targets, model => model.FindProperty("optics").GetArrayElementAtIndex(i).FindPropertyRelative("aimRotation").vector3Value = cant);
+                _modelHandles.FlushSaves();
+                RefitOptic(archetype, targets);
+            }
+
+            EditorGUILayout.LabelField("Move the Sight socket to change what aiming shows - or, while aiming, drag the gun with ADS position.", EditorStyles.wordWrappedMiniLabel);
+        }
+
+        /// <summary>Re-applies the weapon type's optic on the spawned / preview copies.</summary>
+        private void RefitOptic(WeaponArchetype archetype, List<WeaponModel> targets)
+        {
+            foreach (WeaponModel model in targets)
+            {
+                if (model != null && !EditorUtility.IsPersistent(model))
+                    model.UseOptic(archetype.Optic);
+            }
+
+            SceneView.RepaintAll();
         }
 
         // --- In hand ------------------------------------------------------------------------------
@@ -304,7 +412,9 @@ namespace Fate.EditorTools
 
             Color previous = Handles.color;
             Handles.color = PlacementColor;
-            if (inHand)
+            if (inHand && IsAimingShown())
+                AdsScene(shown, targets);
+            else if (inHand)
                 InHandScene(shown, targets, mounts);
             else if (mount != null && mounts.GetPoint(mount) is Transform point && point != null)
                 HolsterScene(shown, targets, mount, point);
@@ -316,8 +426,7 @@ namespace Fate.EditorTools
             Vector3 position = shown.transform.position;
             if (_handle != InHandHandle)
             {
-                if (s_showAllHandles)
-                    PickDot(position, "In hand", InHandHandle);
+                PickDot(position, "In hand", InHandHandle);
                 return;
             }
 
@@ -340,8 +449,7 @@ namespace Fate.EditorTools
             Quaternion rotation = shown.transform.rotation;
             if (_handle != HolsterHandle)
             {
-                if (s_showAllHandles)
-                    PickDot(position, "Holster", HolsterHandle);
+                PickDot(position, "Holster", HolsterHandle);
                 return;
             }
 

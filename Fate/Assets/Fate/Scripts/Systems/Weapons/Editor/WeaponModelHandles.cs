@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Fate.Systems.Weapons;
 using UnityEditor;
 using UnityEngine;
@@ -70,6 +71,18 @@ namespace Fate.EditorTools
 
         /// <summary>Which optic the optic / sight points are (by name; empty = the first).</summary>
         public string Optic { get; set; }
+
+        /// <summary>
+        /// While aiming down sights the sight is held on the eye, so dragging it would fight the
+        /// aim solve. Its handle is then shown but not draggable (move the gun instead).
+        /// </summary>
+        public bool SightFixedToEye { get; set; }
+
+        /// <summary>List the optic and sight sockets in <see cref="DrawList"/> (off where a separate Optics view edits them).</summary>
+        public bool IncludeOptics { get; set; } = true;
+
+        /// <summary>Whether <paramref name="key"/> is the optic or its sight.</summary>
+        internal static bool IsOpticSocket(string key) => key is OpticKey or SightKey;
 
         /// <summary>Offer Create / Use Selection for missing points (on an editable prefab).</summary>
         public bool CanCreate { get; set; }
@@ -213,7 +226,68 @@ namespace Fate.EditorTools
                 return;
             EditorUtility.SetDirty(changed);
             if (changed is Component c)
+            {
+                KeepOriginal(c.transform.root.gameObject);
                 _assetsToSave.Add(c.transform.root.gameObject);
+            }
+        }
+
+        // --- Originals (for Discard) --------------------------------------------------------------
+        //
+        // Edits to a gun's prefab asset are saved as soon as a drag ends, so "the last saved state"
+        // would always be now. Instead, the prefab file is copied aside the first time these handles
+        // change it in an editor session, and Discard puts that copy back. The copies live in
+        // Library (so they survive recompiles) and are cleared when Unity starts.
+
+        private const string OriginalsFolder = "Library/FateWeaponOriginals";
+        private const string OriginalsSessionKey = "Fate.WeaponModelHandles.OriginalsReady";
+
+        private static string OriginalPath(string assetPath)
+        {
+            if (!SessionState.GetBool(OriginalsSessionKey, false))
+            {
+                SessionState.SetBool(OriginalsSessionKey, true);
+                if (System.IO.Directory.Exists(OriginalsFolder))
+                    System.IO.Directory.Delete(OriginalsFolder, true);
+            }
+
+            return $"{OriginalsFolder}/{AssetDatabase.AssetPathToGUID(assetPath)}";
+        }
+
+        private static void KeepOriginal(GameObject prefabAsset)
+        {
+            string path = AssetDatabase.GetAssetPath(prefabAsset);
+            if (string.IsNullOrEmpty(path))
+                return;
+            string original = OriginalPath(path);
+            if (System.IO.File.Exists(original))
+                return;
+            System.IO.Directory.CreateDirectory(OriginalsFolder);
+            System.IO.File.Copy(path, original); // still the saved file: this runs before the save
+        }
+
+        /// <summary>Whether <paramref name="model"/>'s prefab was changed through these handles this editor session.</summary>
+        public static bool HasOriginal(WeaponModel model)
+        {
+            string path = model != null ? AssetDatabase.GetAssetPath(model) : null;
+            return !string.IsNullOrEmpty(path) && System.IO.File.Exists(OriginalPath(path));
+        }
+
+        /// <summary>Puts <paramref name="model"/>'s prefab back to how it was before this session's first edit. False if there was nothing to restore.</summary>
+        public bool RestoreOriginal(WeaponModel model)
+        {
+            string path = model != null ? AssetDatabase.GetAssetPath(model) : null;
+            if (string.IsNullOrEmpty(path))
+                return false;
+            string original = OriginalPath(path);
+            if (!System.IO.File.Exists(original))
+                return false;
+
+            _assetsToSave.Remove(model.transform.root.gameObject);
+            System.IO.File.Copy(original, path, true);
+            System.IO.File.Delete(original);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            return true;
         }
 
         /// <summary>Saves prefab assets changed through the targets.</summary>
@@ -284,69 +358,127 @@ namespace Fate.EditorTools
 
         // --- GUI ----------------------------------------------------------------------------------
 
+        /// <summary>The socket shown in <see cref="DrawList"/>. Follows the active handle.</summary>
+        private string _shownKey = Points[0].Key;
+
         /// <summary>
-        /// One row per point: Handle toggle and local position / rotation fields (edits go to all
-        /// targets); missing points offer Create / Use Selection when <see cref="CanCreate"/>.
+        /// One socket at a time, picked from a dropdown (missing ones marked), like the Character
+        /// Creator's body sockets. Picking one makes it the Scene-view handle, and clicking a dot in
+        /// the Scene view shows it here. Edits go to all targets; a missing socket offers Create /
+        /// Use Selection when <see cref="CanCreate"/>.
         /// </summary>
         public void DrawList(WeaponModel shown, IReadOnlyList<WeaponModel> targets)
         {
             EditorGUILayout.LabelField(GripAxesHelp, EditorStyles.wordWrappedMiniLabel);
             bool hasOptics = shown != null && shown.Optics.Count > 0;
-            foreach (Point point in Points)
-            {
-                if (point.Key == OpticKey && !hasOptics)
-                    continue;
+            Point[] points = Points.Where(p => (p.Key != OpticKey || hasOptics) && (IncludeOptics || !IsOpticSocket(p.Key))).ToArray();
+            if (Selected != null && points.Any(p => p.Key == Selected))
+                _shownKey = Selected;
+            int index = Mathf.Max(0, System.Array.FindIndex(points, p => p.Key == _shownKey));
+            Point point = points[index];
+            Transform t = Resolve(shown, point.Key, Optic);
 
-                Transform t = Resolve(shown, point.Key, Optic);
+            string[] names = points.Select(p => Resolve(shown, p.Key, Optic) != null ? p.Label : $"{p.Label}  (none)").ToArray();
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    EditorGUILayout.LabelField(point.Label, Selected == point.Key ? EditorStyles.boldLabel : EditorStyles.label, GUILayout.Width(110f));
-                    if (t == null)
+                    int picked = EditorGUILayout.Popup(new GUIContent("Socket", "Pick a socket to tune; it becomes the Scene-view handle."), index, names);
+                    if (picked != index)
                     {
-                        EditorGUILayout.LabelField("(none)", EditorStyles.miniLabel, GUILayout.Width(50f));
-                        if (CanCreate)
+                        point = points[picked];
+                        _shownKey = point.Key;
+                        t = Resolve(shown, point.Key, Optic);
+                        GUIUtility.keyboardControl = 0;
+                        Select(t != null ? point.Key : null);
+                    }
+
+                    using (new EditorGUI.DisabledScope(t == null))
+                    {
+                        bool on = GUILayout.Toggle(Selected == point.Key && t != null, "Handle", EditorStyles.miniButtonLeft, GUILayout.Width(60f));
+                        if (t != null && on != (Selected == point.Key))
+                            Select(on ? point.Key : null);
+                        if (GUILayout.Button("Select", EditorStyles.miniButtonRight, GUILayout.Width(60f)))
                         {
-                            if (point.Creatable && GUILayout.Button(new GUIContent("Create", "Add it at a guessed spot, then drag it into place."), EditorStyles.miniButtonLeft))
-                                Create(shown, point);
-                            using (new EditorGUI.DisabledScope(!IsPartOf(Selection.activeTransform, shown)))
-                            {
-                                if (GUILayout.Button(new GUIContent("Use Selection", "Use the object selected in this prefab."), point.Creatable ? EditorStyles.miniButtonRight : EditorStyles.miniButton))
-                                    Assign(shown, point.Key, Selection.activeTransform);
-                            }
+                            Selection.activeTransform = t;
+                            EditorGUIUtility.PingObject(t);
                         }
-
-                        GUILayout.FlexibleSpace();
-                        continue;
                     }
-
-                    GUILayout.FlexibleSpace();
-                    if (GUILayout.Button("Ping", EditorStyles.miniButtonLeft, GUILayout.Width(40f)))
-                        EditorGUIUtility.PingObject(t);
-                    if (IsGrip(point.Key) && GUILayout.Button(new GUIContent("Square", "Line the grip's axes up with the gun's (no rake), keeping its position. Moves the hand on every body."), EditorStyles.miniButtonMid, GUILayout.Width(50f)))
-                    {
-                        Quaternion local = t.parent != null ? Quaternion.Inverse(t.parent.rotation) * shown.transform.rotation : shown.transform.rotation;
-                        WritePoint(targets, point.Key, t.localPosition, local);
-                        FlushSaves();
-                    }
-                    bool on = GUILayout.Toggle(Selected == point.Key, "Handle", EditorStyles.miniButtonRight, GUILayout.Width(60f));
-                    if (on != (Selected == point.Key))
-                        Select(on ? point.Key : null);
                 }
 
                 if (t == null)
-                    continue;
-
-                using (new EditorGUI.IndentLevelScope())
                 {
-                    EditorGUI.BeginChangeCheck();
-                    Vector3 position = EditorGUILayout.Vector3Field("Position", t.localPosition);
-                    Vector3 rotation = EditorGUILayout.Vector3Field("Rotation", t.localEulerAngles);
-                    if (EditorGUI.EndChangeCheck())
+                    EditorGUILayout.LabelField($"This gun has no {point.Label.ToLowerInvariant()} socket.", EditorStyles.miniLabel);
+                    if (!CanCreate)
+                        return;
+                    using (new EditorGUILayout.HorizontalScope())
                     {
-                        WritePoint(targets, point.Key, position, Quaternion.Euler(rotation));
-                        FlushSaves();
+                        if (point.Creatable && GUILayout.Button(new GUIContent("Create", "Add it at a guessed spot, then drag it into place."), EditorStyles.miniButtonLeft))
+                            Create(shown, point);
+                        using (new EditorGUI.DisabledScope(!IsPartOf(Selection.activeTransform, shown)))
+                        {
+                            if (GUILayout.Button(new GUIContent("Use Selection", "Use the object selected in this prefab."), point.Creatable ? EditorStyles.miniButtonRight : EditorStyles.miniButton))
+                                Assign(shown, point.Key, Selection.activeTransform);
+                        }
+                    }
+
+                    return;
+                }
+
+                EditorGUI.BeginChangeCheck();
+                Vector3 position = EditorGUILayout.Vector3Field("Position", t.localPosition);
+                Vector3 rotation = EditorGUILayout.Vector3Field("Rotation", t.localEulerAngles);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    WritePoint(targets, point.Key, position, Quaternion.Euler(rotation));
+                    FlushSaves();
+                }
+
+                if (IsGrip(point.Key) && GUILayout.Button(new GUIContent("Square With The Gun", "Line the grip's axes up with the gun's (no rake), keeping its position. Moves the hand on every body."), EditorStyles.miniButton))
+                {
+                    Quaternion local = t.parent != null ? Quaternion.Inverse(t.parent.rotation) * shown.transform.rotation : shown.transform.rotation;
+                    WritePoint(targets, point.Key, t.localPosition, local);
+                    FlushSaves();
+                }
+            }
+        }
+
+        /// <summary>
+        /// One socket's Handle / Select row and position / rotation fields (for views that edit a
+        /// socket outside <see cref="DrawList"/>, e.g. the Weapon Creator's Optics tab).
+        /// </summary>
+        public void DrawPoint(WeaponModel shown, IReadOnlyList<WeaponModel> targets, string key, string label)
+        {
+            Transform t = Resolve(shown, key, Optic);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField(label, EditorStyles.boldLabel);
+                using (new EditorGUI.DisabledScope(t == null))
+                {
+                    bool on = GUILayout.Toggle(Selected == key && t != null, "Handle", EditorStyles.miniButtonLeft, GUILayout.Width(60f));
+                    if (t != null && on != (Selected == key))
+                        Select(on ? key : null);
+                    if (GUILayout.Button("Select", EditorStyles.miniButtonRight, GUILayout.Width(60f)))
+                    {
+                        Selection.activeTransform = t;
+                        EditorGUIUtility.PingObject(t);
                     }
                 }
+            }
+
+            if (t == null)
+            {
+                EditorGUILayout.LabelField("(none)", EditorStyles.miniLabel);
+                return;
+            }
+
+            EditorGUI.BeginChangeCheck();
+            Vector3 position = EditorGUILayout.Vector3Field("Position", t.localPosition);
+            Vector3 rotation = EditorGUILayout.Vector3Field("Rotation", t.localEulerAngles);
+            if (EditorGUI.EndChangeCheck())
+            {
+                WritePoint(targets, key, position, Quaternion.Euler(rotation));
+                FlushSaves();
             }
         }
 
@@ -421,6 +553,14 @@ namespace Fate.EditorTools
             Vector3 position = t.position;
             Quaternion rotation = t.rotation;
 
+            if (point.Key == SightKey && SightFixedToEye)
+            {
+                float size = HandleUtility.GetHandleSize(position);
+                Handles.DrawWireDisc(position, SceneView.currentDrawingSceneView != null ? SceneView.currentDrawingSceneView.camera.transform.forward : Vector3.forward, size * 0.08f);
+                Handles.Label(position + Vector3.up * size * 0.2f, "Sight - held on the eye while aiming.\nDrag the gun (ADS position handle) instead.", EditorStyles.miniLabel);
+                return;
+            }
+
             // Which way the point faces matters for the muzzle and sight: show it. Grips show all
             // three axes, since every grip must follow the same convention.
             if (IsGrip(point.Key))
@@ -431,6 +571,16 @@ namespace Fate.EditorTools
             else
             {
                 Handles.DrawLine(position, position + rotation * Vector3.forward * HandleUtility.GetHandleSize(position) * 0.5f);
+            }
+
+            // Aiming down sights puts the sight on the camera and points the barrel (the muzzle's
+            // forward) down the view: show that line of sight.
+            if (point.Key == SightKey && t.GetComponentInParent<WeaponModel>() is WeaponModel owner && owner.Muzzle != null)
+            {
+                Vector3 view = owner.Muzzle.forward;
+                Handles.DrawDottedLine(position, position + view * 2f, 3f);
+                Handles.Label(position + view * 2f, "ADS view (sight goes on the camera)", EditorStyles.miniLabel);
+                Handles.color = point.Color;
             }
 
             EditorGUI.BeginChangeCheck();

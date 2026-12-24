@@ -84,11 +84,24 @@ namespace Fate.Systems.Character
 
         public bool IsGrounded { get; private set; }
 
-        /// <summary>True while sprinting (standing, moving forward with sprint held, not aim-walking).</summary>
+        /// <summary>True while sprinting (standing, moving forward with sprint held, not aim-walking or <see cref="SprintBlocked"/>).</summary>
         public bool IsSprinting { get; private set; }
 
         /// <summary>Forces walk speed and blocks sprinting - set while aiming down sights.</summary>
         public bool AimWalk { get; set; }
+
+        /// <summary>Blocks sprinting (ending any sprint) without changing gait otherwise - set while firing.</summary>
+        public bool SprintBlocked { get; set; }
+
+        /// <summary>
+        /// True while the player is asking to sprint: sprint held, moving forward, and sprint has been
+        /// pressed again since the last crouch (crouching cancels a held sprint until it's re-pressed).
+        /// </summary>
+        public bool SprintRequested => _input.SprintHeld && !_sprintNeedsRepress && _input.Move.y > 0f;
+
+        private bool WantsSprint => SprintRequested && !AimWalk && !SprintBlocked;
+
+        private bool _sprintNeedsRepress;
 
         /// <summary>True while the player is giving movement input.</summary>
         public bool HasMoveInput => _input.Move.sqrMagnitude > 0f;
@@ -137,6 +150,9 @@ namespace Fate.Systems.Character
         {
             CheckGround();
 
+            if (!_input.SprintHeld)
+                _sprintNeedsRepress = false;
+
             switch (State)
             {
                 case CharacterMotorState.Standing: TickStanding(); break;
@@ -152,13 +168,12 @@ namespace Fate.Systems.Character
         {
             Vector2 move = _input.Move;
 
-            IsSprinting = _input.SprintHeld && move.y > 0f && !AimWalk;
+            IsSprinting = WantsSprint;
             UpdatePlanarVelocity(move, GaitSpeed);
 
             if (_input.JumpPressed)
             {
-                _verticalSpeed = Mathf.Sqrt(jumpHeight * -2f * gravity);
-                SetState(CharacterMotorState.Airborne);
+                Jump();
                 return;
             }
 
@@ -173,11 +188,21 @@ namespace Fate.Systems.Character
 
         private void TickCrouching()
         {
-            UpdatePlanarVelocity(_input.Move, crouchSpeed);
+            Vector2 move = _input.Move;
+            UpdatePlanarVelocity(move, crouchSpeed);
 
-            if (_input.CrouchPressed && HasHeadroomToStand())
+            // Crouch toggles off on crouch, jump or sprint - as long as there's room to stand.
+            bool wantsSprint = WantsSprint;
+            if ((_input.CrouchPressed || _input.JumpPressed || wantsSprint) && HasHeadroomToStand())
             {
+                if (_input.JumpPressed)
+                {
+                    Jump();
+                    return;
+                }
+
                 SetState(CharacterMotorState.Standing);
+                IsSprinting = wantsSprint;
                 return;
             }
 
@@ -221,6 +246,12 @@ namespace Fate.Systems.Character
 
         private void Move(Vector3 velocity) => _controller.Move(velocity * Time.deltaTime);
 
+        private void Jump()
+        {
+            _verticalSpeed = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            SetState(CharacterMotorState.Airborne);
+        }
+
         private void SetState(CharacterMotorState next)
         {
             CharacterMotorState previous = State;
@@ -256,6 +287,8 @@ namespace Fate.Systems.Character
             }
 
             bool reduced = next == CharacterMotorState.Crouching || next == CharacterMotorState.Rolling;
+            if (reduced && _input.SprintHeld)
+                _sprintNeedsRepress = true; // crouching cancels sprint until the button is pressed again
             BeginColliderResize(reduced ? crouchColliderHeight : _standingColliderHeight);
 
             StateChanged?.Invoke(previous, next);

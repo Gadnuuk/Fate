@@ -39,6 +39,9 @@ namespace Fate.Systems.Character
 
         /// <summary>The weapon slot (1-based) whose select button went down this frame, or 0 for none.</summary>
         int WeaponSlotPressed { get; }
+
+        /// <summary>Step through carried weapons this frame (scroll wheel): 1 = next, -1 = previous, 0 = none.</summary>
+        int WeaponCycle { get; }
     }
 
     /// <summary>Finds the <see cref="ICharacterInput"/> for a character component, falling back to one that never reports input.</summary>
@@ -76,6 +79,7 @@ namespace Fate.Systems.Character
             public bool GrenadePressed => false;
             public bool GrenadeCyclePressed => false;
             public int WeaponSlotPressed => 0;
+            public int WeaponCycle => 0;
         }
     }
 }

@@ -112,7 +112,8 @@ namespace Fate.Systems.Weapons
                     break;
             }
 
-            bool wantsSprint = _input.SprintHeld && _input.Move.y > 0f;
+            // Ask the motor so a sprint held through a crouch (which needs a re-press) doesn't drop aim.
+            bool wantsSprint = motor != null ? motor.SprintRequested : _input.SprintHeld && _input.Move.y > 0f;
             if (IsAiming && sprintCancelsAim && wantsSprint)
                 SetAiming(false);
 

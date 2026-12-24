@@ -37,23 +37,48 @@ namespace Fate.EditorTools
         private SerializedObject _profileSo;
         private SerializedObject _weaponSo;
         private WeaponArchetype _weaponPinned;
-        private const int NoHandle = -1, RightHandHandle = -2, LeftHandHandle = -3, ColliderHandle = -4, InHandHandle = -5, HolsterHandle = -6;
-        private static bool s_showAllHandles = true;
+        private const int NoHandle = -1, RightHandHandle = -2, LeftHandHandle = -3, ColliderHandle = -4, InHandHandle = -5, HolsterHandle = -6, AdsHandle = -7;
         private int _handleId = NoHandle;
         private readonly WeaponModelHandles _modelHandles = new();
         private WeaponArchetype _modelArchetype;
         private WeaponCarrier _modelCarrier;
 
-        /// <summary>The active body / placement handle. Picking one drops the weapon-point handle, and vice versa.</summary>
+        /// <summary>
+        /// The active body / placement handle. Picking one drops the weapon-point handle (and vice
+        /// versa) and switches to the tab that owns it, so the active handle's values are always
+        /// the ones on screen.
+        /// </summary>
         private int _handle
         {
             get => _handleId;
             set
             {
                 _handleId = value;
-                if (value != NoHandle)
-                    _modelHandles.Selected = null;
+                if (value == NoHandle)
+                    return;
+                _modelHandles.Selected = null;
+                ShowTab(OwnerOf(value));
             }
+        }
+
+        private static Section OwnerOf(int handle) => handle switch
+        {
+            ColliderHandle => Section.Collider,
+            RightHandHandle or LeftHandHandle => Section.HandsOnGrips,
+            InHandHandle or HolsterHandle or AdsHandle => Section.WeaponPreview,
+            _ => Section.Sockets,
+        };
+
+        /// <summary>Switches the Edit tab's sub tab (without dropping the handle, unlike clicking a tab).</summary>
+        private void ShowTab(Section owner)
+        {
+            if (owner == Section.WeaponPreview)
+                showModelTuning = true; // its handles' values live in Model tuning
+            if (section == owner)
+                return;
+            section = owner;
+            GUIUtility.keyboardControl = 0;
+            Repaint();
         }
         private Vector2 _scroll;
 
@@ -64,9 +89,9 @@ namespace Fate.EditorTools
         [SerializeField] private Tab tab = Tab.Edit;
 
         /// <summary>Sub tabs of the Edit tab, under the always-visible pawn / profile header.</summary>
-        private enum Section { Sockets, HandsOnGrips, Collider, WeaponPreview }
+        private enum Section { Sockets, HandsOnGrips, Collider, WeaponPreview, Inventory }
 
-        private static readonly string[] SectionNames = { "Sockets", "Hands on Grips", "Collider", "Weapon Preview" };
+        private static readonly string[] SectionNames = { "Sockets", "Hands on Grips", "Collider", "Weapon Preview", "Inventory" };
 
         [SerializeField] private Section section = Section.Sockets;
 
@@ -76,14 +101,49 @@ namespace Fate.EditorTools
         /// </summary>
         [SerializeField] private bool previewOn;
 
+        // What each sub tab draws in the Scene view (dots, gizmos and its handle). Hidden ones draw
+        // nothing, so the viewport only shows what you're working on. All shown (and the preview
+        // off) whenever the window opens - a new window, or the first time after Unity starts -
+        // but kept through recompiles and tab switches.
+        [SerializeField] private bool showSockets = true;
+        [SerializeField] private bool showHands = true;
+        [SerializeField] private bool showCollider = true;
+        [SerializeField] private bool showWeapon = true;
+
+        /// <summary>Edit mode: the starting weapon (index into the carrier's list) shown and tuned.</summary>
+        [SerializeField] private int weaponIndex;
+
+        /// <summary>Edit mode: show the picked weapon on its mount (nothing in hand) instead of in hand.</summary>
+        [SerializeField] private bool weaponHolstered;
+
+        /// <summary>Edit mode: show the gun in hand aimed down its sight.</summary>
+        [SerializeField] private bool previewAds;
+
+        // The weapon tuning sections start closed so values are only changed on purpose.
+        [SerializeField] private bool showModelTuning;
+        [SerializeField] private bool showHandlingTuning;
+
         /// <summary>The socket shown in the dropdown. Follows the active Scene-view handle.</summary>
         private int _pointShown;
 
         [MenuItem("Fate/Tools/Character Creator", priority = 200)]
         private static void Open() => GetWindow<CharacterCreatorWindow>("Character Creator");
 
+        private const string OpenedThisSessionKey = "Fate.CharacterCreator.Opened";
+
         private void OnEnable()
         {
+            // A docked window restored when Unity starts keeps its old values; reset them once per
+            // editor session (SessionState survives recompiles but not a restart).
+            if (!SessionState.GetBool(OpenedThisSessionKey, false))
+            {
+                SessionState.SetBool(OpenedThisSessionKey, true);
+                showSockets = showHands = showCollider = showWeapon = true;
+                previewOn = false;
+                previewAds = false;
+                showModelTuning = showHandlingTuning = false;
+            }
+
             SceneView.duringSceneGui += OnSceneGUI;
             Selection.selectionChanged += Repaint;
             EditorApplication.playModeStateChanged += HandlePlayMode;
@@ -94,12 +154,15 @@ namespace Fate.EditorTools
         private void HandleModelPointPicked()
         {
             _handleId = NoHandle;
+            if (_modelHandles.Selected != null)
+                ShowTab(Section.WeaponPreview);
             Repaint();
         }
 
         private void ForgetPawnPrefabs()
         {
             _pawnPrefabs = null;
+            ForgetInventoryAssets();
             s_modelUsers.Clear();
         }
 
@@ -158,6 +221,9 @@ namespace Fate.EditorTools
 
         private void OnGUI()
         {
+            if (tab == Tab.Edit)
+                HandleFocusKey(SceneView.lastActiveSceneView);
+
             tab = (Tab)EditorTabs.Main((int)tab, TabNames);
             if (tab == Tab.Create)
             {
@@ -230,21 +296,93 @@ namespace Fate.EditorTools
             switch (section)
             {
                 case Section.Sockets:
+                    showSockets = DrawShowToggle(Section.Sockets, showSockets, "Socket dots and handles");
                     DrawProfileSection(profile, DrawSockets);
                     break;
                 case Section.HandsOnGrips:
+                    showHands = DrawShowToggle(Section.HandsOnGrips, showHands, "Hand dots and handles on the gun in hand");
                     DrawProfileSection(profile, () => DrawHandGrips(profile));
                     break;
                 case Section.Collider:
+                    showCollider = DrawShowToggle(Section.Collider, showCollider, "Collider capsule and handles");
                     DrawProfileSection(profile, DrawCollider);
                     break;
+                case Section.Inventory:
+                    DrawInventoryBar();
+                    DrawInventory();
+                    break;
                 case Section.WeaponPreview:
+                    showWeapon = DrawShowToggle(Section.WeaponPreview, showWeapon, "Weapon sockets, in-hand and holster handles (not the preview guns)");
                     DrawPreview();
                     DrawWeapon();
                     break;
             }
 
             EditorGUILayout.EndScrollView();
+        }
+
+        /// <summary>The tab's Scene view show / hide switch. Returns the new value.</summary>
+        private bool DrawShowToggle(Section tab, bool shown, string what)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField(new GUIContent($"Scene view: {what}", $"Scene view: {what}. Show or hide what this tab draws in the Scene view. Each tab remembers its own."), EditorStyles.miniLabel, GUILayout.MinWidth(0f));
+                string focusTip = tab == Section.Collider
+                    ? "Frame the Scene view on the collider."
+                    : "Frame the Scene view on this tab's active handle (or all of this tab's points). F in the Scene view frames the active handle too.";
+                using (new EditorGUI.DisabledScope(!CanDiscard(tab)))
+                {
+                    if (GUILayout.Button(new GUIContent("Discard", DiscardTooltip(tab)), EditorStyles.miniButtonLeft, GUILayout.Width(56f)))
+                    {
+                        Discard(tab);
+                        GUIUtility.ExitGUI();
+                    }
+                }
+
+                if (GUILayout.Button(new GUIContent("Focus", focusTip), EditorStyles.miniButtonMid, GUILayout.Width(50f)))
+                    FocusTab(tab);
+                bool picked = GUILayout.Toggle(shown, shown ? "Shown" : "Hidden", EditorStyles.miniButtonRight, GUILayout.Width(60f));
+                if (picked != shown)
+                    SceneView.RepaintAll();
+                return picked;
+            }
+        }
+
+        /// <summary>The Inventory tab's bar: just Discard (it draws nothing in the Scene view).</summary>
+        private void DrawInventoryBar()
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.FlexibleSpace();
+                using (new EditorGUI.DisabledScope(!CanDiscardInventory()))
+                {
+                    if (GUILayout.Button(new GUIContent("Discard", "Put the starting guns and grenades back to the pawn prefab's last save."), EditorStyles.miniButton, GUILayout.Width(56f)))
+                    {
+                        DiscardInventory();
+                        GUIUtility.ExitGUI();
+                    }
+                }
+            }
+        }
+
+        /// <summary>Play mode: puts <paramref name="tuned"/> in hand, or (holstered) another carried weapon so it hangs on its mount.</summary>
+        private static void EquipForTuning(WeaponSwitcher switcher, CarriedWeapon[] carried, CarriedWeapon tuned, bool holstered)
+        {
+            CarriedWeapon target = holstered ? carried.FirstOrDefault(c => c != tuned) : tuned;
+            if (target != null && target != switcher.Current)
+                switcher.Equip(target);
+        }
+
+        private void ViewFromEye()
+        {
+            SceneView view = SceneView.lastActiveSceneView;
+            if (view == null || !_preview.TryGetEye(out Vector3 position, out Quaternion rotation))
+                return;
+            var eye = new GameObject("[View From Eye]") { hideFlags = HideFlags.HideAndDontSave };
+            eye.transform.SetPositionAndRotation(position, rotation);
+            view.AlignViewToObject(eye.transform);
+            DestroyImmediate(eye);
+            view.Repaint();
         }
 
         /// <summary>Keeps the edit-mode preview running or stopped to match <see cref="previewOn"/>, whichever tab is shown.</summary>
@@ -296,7 +434,8 @@ namespace Fate.EditorTools
             }
 
             _pinned = null;
-            _pawnPrefabs ??= Resources.LoadAll<Pawn>(PawnCatalog.ResourcesFolder)
+            if (_pawnPrefabs is not { Length: > 0 })
+                _pawnPrefabs = Resources.LoadAll<Pawn>(PawnCatalog.ResourcesFolder)
                 .Where(p => p.GetComponentInChildren<CharacterMotor>(true) != null)
                 .OrderBy(p => p.name)
                 .ToArray();
@@ -379,13 +518,6 @@ namespace Fate.EditorTools
         private void DrawSockets()
         {
             EditorGUILayout.LabelField("Scene view: click a dot (or Handle here) to drag it with the Move or Rotate tool.", EditorStyles.miniLabel);
-            bool showAll = EditorGUILayout.ToggleLeft("Show all handles in the Scene view", s_showAllHandles);
-            if (showAll != s_showAllHandles)
-            {
-                s_showAllHandles = showAll;
-                SceneView.RepaintAll();
-            }
-
             DrawSocket();
         }
 
@@ -487,39 +619,48 @@ namespace Fate.EditorTools
                 return;
             carrier.TryGetComponent(out WeaponSwitcher switcher);
 
-            WeaponArchetype[] weapons;
-            WeaponArchetype inHand;
+            WeaponArchetype archetype;
             if (Application.isPlaying)
             {
-                weapons = carrier.Carried.Select(c => c.Archetype).Where(a => a != null).Distinct().ToArray();
-                inHand = switcher != null && switcher.Current != null ? switcher.Current.Archetype : null;
+                // Play mode: picking a weapon equips it on the live pawn, so what you tune is what
+                // you hold (Holstered: equips another one, so the picked one hangs on its mount).
+                CarriedWeapon[] carried = carrier.Carried.Where(c => c.Archetype != null).ToArray();
+                if (carried.Length == 0)
+                    return;
+
+                bool canEquip = switcher != null && !switcher.DrivenExternally;
+                // In hand: follow what the pawn holds (also when the player swaps in game), except mid-swap.
+                CarriedWeapon tuned = !weaponHolstered && switcher != null && switcher.Current != null && !switcher.IsSwitching
+                    ? switcher.Current
+                    : carried.FirstOrDefault(c => c.Archetype == _weaponPinned) ?? switcher?.Current ?? carried[0];
+                int index = Mathf.Max(0, System.Array.IndexOf(carried, tuned));
+
+                EditorGUILayout.Space();
+                string[] names = carried.Select((c, i) => $"{i + 1}. {c.Archetype.DisplayName}{(switcher != null && c == switcher.Current ? "  (in hand)" : "")}").ToArray();
+                int picked = EditorGUILayout.Popup(new GUIContent("Weapon", canEquip ? "Picking one equips it on this pawn, and it's the one tuned below." : "Another player's copy: tuned here, but can't be equipped from the editor."), index, names);
+                bool holstered = EditorTabs.Choice("Shown", weaponHolstered ? 1 : 0, new[] { "In hand", "Holstered" }) == 1;
+                if (picked != index || holstered != weaponHolstered)
+                {
+                    tuned = carried[picked];
+                    weaponHolstered = holstered;
+                    if (canEquip)
+                        EquipForTuning(switcher, carried, tuned, holstered);
+                }
+
+                _weaponPinned = tuned.Archetype;
+                archetype = tuned.Archetype;
+                if (!canEquip)
+                    EditorGUILayout.LabelField("Another player's copy - it can't be equipped from here.", EditorStyles.miniLabel);
+                else if (holstered && carried.Length < 2)
+                    EditorGUILayout.LabelField("Only one weapon carried - it can't be holstered while another is in hand.", EditorStyles.miniLabel);
             }
             else
             {
-                SerializedProperty starting = new SerializedObject(carrier).FindProperty("startingWeapons");
-                weapons = Enumerable.Range(0, starting.arraySize)
-                    .Select(i => starting.GetArrayElementAtIndex(i).objectReferenceValue as WeaponArchetype)
-                    .Where(a => a != null).Distinct().ToArray();
-                inHand = _preview.Running && _preview.InHand < _preview.Weapons.Length ? _preview.Weapons[_preview.InHand] : null;
-            }
-
-            if (weapons.Length == 0)
-                return;
-
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Weapon", EditorStyles.boldLabel);
-
-            string[] options = new[] { inHand != null ? $"In hand ({inHand.DisplayName})" : "In hand (none)" }
-                .Concat(weapons.Select(w => w.DisplayName)).ToArray();
-            int current = _weaponPinned != null ? System.Array.IndexOf(weapons, _weaponPinned) + 1 : 0;
-            int picked = EditorGUILayout.Popup("Tune", Mathf.Max(0, current), options);
-            _weaponPinned = picked > 0 ? weapons[picked - 1] : null;
-
-            WeaponArchetype archetype = _weaponPinned != null ? _weaponPinned : inHand;
-            if (archetype == null)
-            {
-                EditorGUILayout.HelpBox(Application.isPlaying ? "No weapon in hand - pick one above." : "Turn on the weapon preview, or pick a weapon above.", MessageType.None);
-                return;
+                // Edit mode: the weapon picked in the preview above is the one tuned.
+                archetype = weaponIndex >= 0 && weaponIndex < _preview.Weapons.Length ? _preview.Weapons[weaponIndex] : null;
+                if (archetype == null)
+                    return;
+                EditorGUILayout.Space();
             }
 
             if (_weaponSo == null || _weaponSo.targetObject != archetype)
@@ -541,7 +682,13 @@ namespace Fate.EditorTools
                 }
             }
 
-            DrawWeaponModel(archetype, carrier, switcher);
+            showModelTuning = EditorGUILayout.Foldout(showModelTuning, new GUIContent("Model tuning", "In-hand offset, holster pose and the gun's sockets. Changes the gun's prefab. Its Scene view handles only show while this is open."), true, EditorStyles.foldoutHeader);
+            if (showModelTuning)
+                DrawWeaponModel(archetype, carrier, switcher);
+
+            showHandlingTuning = EditorGUILayout.Foldout(showHandlingTuning, new GUIContent("Handling tuning", "Reload, swap, recoil and firing. Changes the weapon type's asset."), true, EditorStyles.foldoutHeader);
+            if (!showHandlingTuning)
+                return;
 
             EditorGUILayout.LabelField("Changes the weapon type's asset (every weapon of this type) and are kept after Play mode.", EditorStyles.miniLabel);
 
@@ -680,7 +827,7 @@ namespace Fate.EditorTools
 
         private void DrawHandGrips(CharacterBodyProfile profile)
         {
-            EditorGUILayout.LabelField("Where each hand sits on a gun's grip, for this body - the same for every gun. Handles show on the gun in hand (Play mode, or the weapon preview).", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("Where each hand sits on a gun's grip, for this body - the same for every gun, so changing it moves the hands on all of them. To fit one gun, move that gun's Right / Left Grip sockets instead (Weapon Preview → Model tuning → Sockets). Handles show on the gun in hand (Play mode, or the weapon preview).", EditorStyles.wordWrappedMiniLabel);
             if (!Application.isPlaying && !_preview.Running)
             {
                 using (new EditorGUILayout.HorizontalScope())
@@ -688,6 +835,19 @@ namespace Fate.EditorTools
                     EditorGUILayout.LabelField("Weapon preview is off - no gun to grip.", EditorStyles.miniLabel);
                     if (GUILayout.Button("Turn On", EditorStyles.miniButton, GUILayout.Width(60f)))
                         SetPreview(true);
+                }
+            }
+            else if (!Application.isPlaying && weaponHolstered)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    EditorGUILayout.LabelField("The preview weapon is holstered - no gun to grip.", EditorStyles.miniLabel);
+                    if (GUILayout.Button("In Hand", EditorStyles.miniButton, GUILayout.Width(60f)))
+                    {
+                        weaponHolstered = false;
+                        _preview.InHand = weaponIndex;
+                        SceneView.RepaintAll();
+                    }
                 }
             }
 
@@ -706,6 +866,7 @@ namespace Fate.EditorTools
 
             DrawHand("Right hand", "rightHandGrip", RightHandHandle);
             DrawHand("Left hand", "leftHandGrip", LeftHandHandle);
+            DrawMoveHandsToGun(profile);
         }
 
         private void DrawHand(string label, string property, int handleId)
@@ -764,20 +925,37 @@ namespace Fate.EditorTools
                 return;
             }
 
-            using (new EditorGUILayout.HorizontalScope())
+            EditorGUILayout.Space(2f);
+            bool on = EditorTabs.Choice("Weapon preview", previewOn ? 1 : 0, new[] { "Off", "On" }) == 1;
+            if (on != previewOn)
+                SetPreview(on);
+
+            string[] weaponNames = _preview.Weapons.Select((w, i) => w != null ? $"{i + 1}. {w.DisplayName}" : $"{i + 1}. (none)").ToArray();
+            weaponIndex = Mathf.Clamp(weaponIndex, 0, weaponNames.Length - 1);
+            weaponIndex = EditorGUILayout.Popup(new GUIContent("Weapon", "The starting weapon shown and tuned below."), weaponIndex, weaponNames);
+            weaponHolstered = EditorTabs.Choice("Shown", weaponHolstered ? 1 : 0, new[] { "In hand", "Holstered" }) == 1;
+            _preview.InHand = weaponHolstered ? -1 : weaponIndex; // holstered: nothing in hand, every gun on its mount
+
+            using (new EditorGUI.DisabledScope(weaponHolstered || _preview.EyePoint == null))
             {
-                EditorGUILayout.LabelField(new GUIContent("Weapon preview", "Pose the character and show the guns in hand and on their mounts. Nothing from the preview is saved. Stays as you leave it when switching tabs."), EditorStyles.boldLabel);
-                bool on = GUILayout.Toggle(previewOn, previewOn ? "On" : "Off", EditorStyles.miniButton, GUILayout.Width(60f));
-                if (on != previewOn)
-                    SetPreview(on);
+                string tip = _preview.EyePoint == null
+                    ? "This pawn has no Weapon Aim Alignment eye point."
+                    : "ADS: the sight on the eye and the barrel down the view, as when aiming in game.";
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    previewAds = EditorTabs.Choice("Aim", previewAds ? 1 : 0, new[] { "Hip", "ADS" }) == 1;
+                    using (new EditorGUI.DisabledScope(!previewAds || !_preview.Running))
+                    {
+                        if (GUILayout.Button(new GUIContent("View From Eye", tip + " Puts the Scene view camera on the eye to see the aimed view (the game's aim field of view may differ)."), EditorStyles.miniButton, GUILayout.Width(96f)))
+                            ViewFromEye();
+                    }
+                }
             }
+
+            _preview.Aiming = previewAds && !weaponHolstered;
 
             using (new EditorGUI.DisabledScope(!_preview.Running))
             {
-                string[] weaponNames = _preview.Weapons.Select((w, i) => w != null ? $"{i + 1}. {w.DisplayName}" : $"{i + 1}. (none)").ToArray();
-                if (weaponNames.Length > 0)
-                    _preview.InHand = EditorGUILayout.Popup("In hand", _preview.InHand, weaponNames);
-
                 if (_preview.Clips.Length > 0)
                 {
                     string[] clipNames = _preview.Clips.Select(c => c.name).ToArray();
@@ -795,18 +973,26 @@ namespace Fate.EditorTools
             if (_applier == null || _applier.Profile == null || _pawn == null)
                 return;
 
+            HandleFocusKey(view);
+
             CharacterBodyProfile profile = _applier.Profile;
-            if (s_showAllHandles)
-                DrawPickDots(profile);
+            DrawPickDots(profile);
 
             if (_handle == ColliderHandle)
-                ColliderHandles(profile);
+            {
+                if (showCollider) ColliderHandles(profile);
+            }
             else if (_handle == RightHandHandle || _handle == LeftHandHandle)
-                HandHandle(_handle == RightHandHandle);
+            {
+                if (showHands) HandHandle(_handle == RightHandHandle);
+            }
             else if (_handle >= 0 && _handle < profile.Sockets.Count)
-                PointHandle(profile, _handle);
+            {
+                if (showSockets) PointHandle(profile, _handle);
+            }
 
-            WeaponModelScene();
+            if (showWeapon)
+                WeaponModelScene();
         }
 
         /// <summary>A clickable dot on every tunable thing; clicking one makes it the active handle.</summary>
@@ -815,14 +1001,14 @@ namespace Fate.EditorTools
             Color previous = Handles.color;
 
             Handles.color = new Color(0.3f, 0.85f, 1f);
-            for (int i = 0; i < profile.Sockets.Count; i++)
+            for (int i = 0; showSockets && i < profile.Sockets.Count; i++)
             {
                 Transform t = _applier.Find(profile.Sockets[i].name);
                 if (t != null && i != _handle)
-                    PickDot(t.position, Label(t, t.name), i);
+                    PickDot(SocketPosition(t), Label(t, t.name), i);
             }
 
-            if (profile.HandGripsSet)
+            if (showHands && profile.HandGripsSet)
             {
                 Handles.color = new Color(1f, 0.6f, 0.2f);
                 foreach (bool right in new[] { true, false })
@@ -838,7 +1024,7 @@ namespace Fate.EditorTools
                 }
             }
 
-            if (_handle != ColliderHandle && ColliderFrame(out Vector3 bottom, out Vector3 up, out _))
+            if (showCollider && _handle != ColliderHandle && ColliderFrame(out Vector3 bottom, out Vector3 up, out _))
             {
                 Handles.color = new Color(0.4f, 1f, 0.4f);
                 DrawCapsule(bottom, up, profile.ColliderHeight, profile.ColliderRadius);
@@ -867,8 +1053,12 @@ namespace Fate.EditorTools
             if (t == null || t.parent == null)
                 return;
 
-            Vector3 position = t.position;
-            Quaternion rotation = t.rotation;
+            // Work in the bone's animated pose, not the IK-bent one: the socket is applied to the
+            // animated bone (the gun is placed before the IK runs), so mixing the two makes the
+            // gun and the hand chase each other while dragging.
+            Matrix4x4 bone = UnsolvedMatrix(t.parent);
+            Vector3 position = bone.MultiplyPoint3x4(point.position);
+            Quaternion rotation = bone.rotation * point.Rotation;
 
             EditorGUI.BeginChangeCheck();
             if (Tools.current == Tool.Rotate)
@@ -881,12 +1071,32 @@ namespace Fate.EditorTools
                 return;
 
             Undo.RecordObject(profile, "Tune socket");
-            point.position = t.parent.InverseTransformPoint(position);
-            point.rotation = (Quaternion.Inverse(t.parent.rotation) * rotation).eulerAngles;
+            point.position = bone.inverse.MultiplyPoint3x4(position);
+            point.rotation = (Quaternion.Inverse(bone.rotation) * rotation).eulerAngles;
             EditorUtility.SetDirty(profile);
             Changed(profile);
             Repaint();
         }
+
+        /// <summary>
+        /// <paramref name="bone"/>'s world matrix as the animation left it - before the hand IK
+        /// bent it, when it's an arm bone the IK moves.
+        /// </summary>
+        private Matrix4x4 UnsolvedMatrix(Transform bone)
+        {
+            foreach (HumanBodyBones hand in new[] { HumanBodyBones.RightHand, HumanBodyBones.LeftHand })
+            {
+                CharacterHandIK ik = _applier.HandIK(hand);
+                if (ik != null && ik.TryGetUnsolvedPose(bone, out Vector3 position, out Quaternion rotation))
+                    return Matrix4x4.TRS(position, rotation, bone.lossyScale);
+            }
+
+            return bone.localToWorldMatrix;
+        }
+
+        /// <summary>Where a socket sits on its bone's animated pose (see <see cref="UnsolvedMatrix"/>).</summary>
+        private Vector3 SocketPosition(Transform socket) =>
+            socket.parent != null ? UnsolvedMatrix(socket.parent).MultiplyPoint3x4(socket.localPosition) : socket.position;
 
         /// <summary>Wire capsule of the standing collider (plus the crouch height) with sliders for height, radius and crouch height.</summary>
         private void ColliderHandles(CharacterBodyProfile profile)

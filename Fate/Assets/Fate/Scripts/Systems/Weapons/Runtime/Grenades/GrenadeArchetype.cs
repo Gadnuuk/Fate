@@ -98,12 +98,8 @@ namespace Fate.Systems.Weapons
     [Serializable]
     public class GrenadeStats
     {
-        [Header("Carrying")]
-        [Tooltip("Most of this grenade a character can carry.")]
-        [Min(1)] public int maxCarried = 3;
-
-        [Tooltip("Seconds after a throw before another grenade can be readied.")]
-        [Min(0f)] public float throwCooldown = 0.8f;
+        // How many a character carries and the cooldown between throws belong to the character
+        // (GrenadeThrower), the same for every grenade type.
 
         [Header("Throw")]
         [Tooltip("Launch speed in m/s.")]

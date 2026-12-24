@@ -5,6 +5,7 @@ using Fate.Systems.Character;
 using Fate.Systems.InputActions;
 using Fate.Systems.Weapons;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Fate.EditorTools
@@ -49,10 +50,12 @@ namespace Fate.EditorTools
 
         // Edit
         [SerializeField] private GrenadeArchetype editing;
-        [SerializeField] private bool showStats = true;
-        [SerializeField] private bool showPhysics = true;
-        [SerializeField] private bool showAudio = true;
-        [SerializeField] private bool showVfx = true;
+        private enum EditSection { Stats, Physics, Audio, Vfx, Finish }
+
+        private static readonly string[] EditSectionNames = { "Stats", "Projectile Physics", "Audio", "VFX", "Finish" };
+
+        [SerializeField] private EditSection editSection;
+        [SerializeField] private bool showRadius = true;
         [SerializeField] private float testSpeedScale = 1f;
 
         // Pawn
@@ -69,18 +72,33 @@ namespace Fate.EditorTools
         {
             EditorApplication.projectChanged += Forget;
             SceneView.duringSceneGui += OnSceneGUI;
+            PrefabStage.prefabStageOpened += HandleStageChanged;
+            PrefabStage.prefabStageClosing += HandleStageChanged;
+        }
+
+        private void HandleStageChanged(PrefabStage stage) => Repaint();
+
+        /// <summary>The open prefab stage, when it's <paramref name="archetype"/>'s projectile.</summary>
+        private static PrefabStage OpenStageOf(GrenadeArchetype archetype)
+        {
+            PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+            return stage != null && archetype != null && archetype.Projectile != null &&
+                   stage.assetPath == AssetDatabase.GetAssetPath(archetype.Projectile) ? stage : null;
         }
 
         private void OnDisable()
         {
             EditorApplication.projectChanged -= Forget;
             SceneView.duringSceneGui -= OnSceneGUI;
+            PrefabStage.prefabStageOpened -= HandleStageChanged;
+            PrefabStage.prefabStageClosing -= HandleStageChanged;
         }
 
         private void Forget() => _archetypes = null;
 
+        // An empty result isn't kept: the asset search can briefly find nothing right after a recompile.
         private GrenadeArchetype[] Archetypes =>
-            _archetypes ??= AssetDatabase.FindAssets("t:GrenadeArchetype")
+            _archetypes is { Length: > 0 } ? _archetypes : _archetypes = AssetDatabase.FindAssets("t:GrenadeArchetype")
                 .Select(guid => AssetDatabase.LoadAssetAtPath<GrenadeArchetype>(AssetDatabase.GUIDToAssetPath(guid)))
                 .Where(a => a != null)
                 .OrderBy(a => a.name)
@@ -388,10 +406,23 @@ namespace Fate.EditorTools
                 return;
             }
 
+            // Like the Character Creator: follow the open grenade prefab, and picking a grenade opens it.
+            PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+            if (!Application.isPlaying && stage != null)
+            {
+                GrenadeArchetype open = all.FirstOrDefault(a => a.Projectile != null && AssetDatabase.GetAssetPath(a.Projectile) == stage.assetPath);
+                if (open != null)
+                    editing = open;
+            }
+
             int current = System.Array.IndexOf(all, editing);
-            int picked = EditorGUILayout.Popup("Grenade", current, all.Select(a => a.name).ToArray());
+            int picked = EditorGUILayout.Popup(new GUIContent("Grenade", "Picking one opens its projectile prefab."), current, all.Select(a => a.name).ToArray());
             if (picked != current && picked >= 0)
+            {
                 editing = all[picked];
+                if (!Application.isPlaying && editing.Projectile != null)
+                    AssetDatabase.OpenAsset(editing.Projectile.gameObject);
+            }
             if (editing == null)
                 return;
 
@@ -406,15 +437,48 @@ namespace Fate.EditorTools
                 }
             }
 
+            // Outside Play mode you edit with the prefab open (saved with it - Ctrl+S, or Auto Save).
+            if (!Application.isPlaying && editing.Projectile != null && OpenStageOf(editing) == null)
+            {
+                EditorGUILayout.HelpBox("This grenade's prefab isn't open - open it to edit.", MessageType.Info);
+                if (GUILayout.Button("Open Prefab"))
+                    AssetDatabase.OpenAsset(editing.Projectile.gameObject);
+                return;
+            }
+
             WeaponCatalogs.Toggle(editing);
 
             var so = new SerializedObject(editing);
             DrawIdentity(so);
-            DrawStats(so);
             so.ApplyModifiedProperties();
 
-            DrawPhysics(editing);
-            DrawEffects(editing);
+            EditorGUILayout.Space(4f);
+            editSection = (EditSection)EditorTabs.Sub((int)editSection, EditSectionNames);
+            switch (editSection)
+            {
+                case EditSection.Stats:
+                    so.Update();
+                    DrawStats(so);
+                    if (so.ApplyModifiedProperties())
+                        SceneView.RepaintAll(); // the radius preview follows the numbers
+                    break;
+                case EditSection.Physics:
+                    DrawPhysics(editing);
+                    break;
+                case EditSection.Audio:
+                    DrawAudio(editing);
+                    break;
+                case EditSection.Vfx:
+                    DrawVfx(editing);
+                    break;
+                case EditSection.Finish:
+                    so.Update();
+                    EditorGUILayout.PropertyField(so.FindProperty("finish"), new GUIContent("Finish", "Materials from the finish library, put on the projectile's finish slots when thrown. Empty = the mesh's own materials."));
+                    so.ApplyModifiedProperties();
+                    break;
+            }
+
+            EditorGUILayout.Space();
             DrawTest(editing);
         }
 
@@ -426,14 +490,19 @@ namespace Fate.EditorTools
                 EditorGUILayout.PropertyField(so.FindProperty("displayName"));
                 EditorGUILayout.PropertyField(so.FindProperty("icon"));
                 EditorGUILayout.PropertyField(so.FindProperty("projectile"));
-                EditorGUILayout.PropertyField(so.FindProperty("finish"), new GUIContent("Finish", "Materials from the finish library, put on the projectile's finish slots when thrown."));
             }
         }
 
         private void DrawStats(SerializedObject so)
         {
-            showStats = EditorGUILayout.BeginFoldoutHeaderGroup(showStats, "Stats");
-            if (showStats)
+            EditorGUILayout.LabelField("How many a character carries and the cooldown between throws are set per character (Character Creator → Inventory).", EditorStyles.wordWrappedMiniLabel);
+            bool radius = EditorGUILayout.ToggleLeft(new GUIContent("Show blast radius in the Scene view",
+                "A sphere the size of the blast, with damage rings from the falloff curve. Drawn on the open grenade prefab, else the selected object, else the middle of the Scene view."), showRadius);
+            if (radius != showRadius)
+            {
+                showRadius = radius;
+                SceneView.RepaintAll();
+            }
             {
                 SerializedProperty stats = so.FindProperty("stats");
                 var trigger = (GrenadeTrigger)stats.FindPropertyRelative("trigger").enumValueIndex;
@@ -459,8 +528,6 @@ namespace Fate.EditorTools
                         ApplyPreset(so, (Preset)presetIndex);
                 }
             }
-
-            EditorGUILayout.EndFoldoutHeaderGroup();
         }
 
         /// <summary>Hides stats that don't apply to this trigger / payload.</summary>
@@ -478,10 +545,13 @@ namespace Fate.EditorTools
 
         private void DrawPhysics(GrenadeArchetype archetype)
         {
-            showPhysics = EditorGUILayout.BeginFoldoutHeaderGroup(showPhysics, "Projectile physics");
-            if (showPhysics && archetype.Projectile != null)
+            if (archetype.Projectile == null)
+                EditorGUILayout.HelpBox("This grenade has no projectile prefab.", MessageType.None);
+            else
             {
-                GameObject prefab = archetype.Projectile.gameObject;
+                // The open prefab's contents (saved with the prefab), else the asset (Play mode, saved now).
+                PrefabStage stage = OpenStageOf(archetype);
+                GameObject prefab = stage != null ? stage.prefabContentsRoot : archetype.Projectile.gameObject;
                 var body = prefab.GetComponent<Rigidbody>();
                 var collider = prefab.GetComponentInChildren<Collider>();
 
@@ -497,7 +567,7 @@ namespace Fate.EditorTools
                         body.mass = Mathf.Max(0.01f, newMass);
                         body.linearDamping = Mathf.Max(0f, drag);
                         body.angularDamping = Mathf.Max(0f, spinDrag);
-                        PrefabUtility.SavePrefabAsset(prefab);
+                        SaveProjectile(prefab);
                     }
                 }
                 else
@@ -514,7 +584,7 @@ namespace Fate.EditorTools
                     {
                         Undo.RecordObject(collider, "Grenade physics material");
                         collider.sharedMaterial = material;
-                        PrefabUtility.SavePrefabAsset(prefab);
+                        SaveProjectile(prefab);
                     }
 
                     if (material != null)
@@ -540,8 +610,6 @@ namespace Fate.EditorTools
                     EditorGUILayout.HelpBox("The projectile has no Collider.", MessageType.Warning);
                 }
             }
-
-            EditorGUILayout.EndFoldoutHeaderGroup();
         }
 
         /// <summary>
@@ -549,11 +617,8 @@ namespace Fate.EditorTools
         /// VFX profile), each with per-slot changes for this grenade only. The profiles' tuning
         /// numbers (sound ranges; camera shake) belong to the profile and are shared.
         /// </summary>
-        private void DrawEffects(GrenadeArchetype archetype)
+        private static void DrawAudio(GrenadeArchetype archetype)
         {
-            showAudio = EditorGUILayout.BeginFoldoutHeaderGroup(showAudio, "Audio");
-            EditorGUILayout.EndFoldoutHeaderGroup();
-            if (showAudio)
             {
                 ProfileSectionGUI.Draw<GrenadeAudioProfile, WeaponSoundSlot, WeaponSoundCue>("Audio", archetype, "audioProfile", "GrenadeAudio_",
                     GrenadeAudioProfile.Slots, cue => cue.Slot,
@@ -562,9 +627,10 @@ namespace Fate.EditorTools
                     archetype.EffectOverrides.ClearSounds, new[] { "bounceSoundMinSpeed", "detonationSoundRange" }, "sound");
             }
 
-            showVfx = EditorGUILayout.BeginFoldoutHeaderGroup(showVfx, "VFX");
-            EditorGUILayout.EndFoldoutHeaderGroup();
-            if (showVfx)
+        }
+
+        private static void DrawVfx(GrenadeArchetype archetype)
+        {
             {
                 ProfileSectionGUI.Draw<GrenadeVfxProfile, WeaponVfxSlot, WeaponVfx>("VFX", archetype, "vfxProfile", "GrenadeVfx_",
                     GrenadeVfxProfile.Slots, vfx => vfx.Slot,
@@ -628,6 +694,9 @@ namespace Fate.EditorTools
 
         private void OnSceneGUI(SceneView view)
         {
+            if (tab == Tab.Edit && editSection == EditSection.Stats && showRadius && editing != null)
+                DrawRadiusPreview(view, editing.Stats);
+
             // Show the last test blast's radius for a few seconds.
             double age = EditorApplication.timeSinceStartup - _lastBlastTime;
             if (age > 3.0)
@@ -640,6 +709,93 @@ namespace Fate.EditorTools
             view.Repaint();
         }
 
+        /// <summary>An open prefab is saved with its stage; the asset itself (Play mode) right away.</summary>
+        private static void SaveProjectile(GameObject prefab)
+        {
+            if (EditorUtility.IsPersistent(prefab))
+                PrefabUtility.SavePrefabAsset(prefab);
+            else
+                EditorSceneManager.MarkSceneDirty(prefab.scene);
+        }
+
+        /// <summary>
+        /// The blast as a see-through sphere with rings where the falloff curve puts damage at
+        /// 75 / 50 / 25 % (labelled with the damage there), so radius and falloff can be judged
+        /// against the level's scale.
+        /// </summary>
+        private static void DrawRadiusPreview(SceneView view, GrenadeStats stats)
+        {
+            Vector3 centre = RadiusPreviewCentre(view);
+            float radius = stats.radius;
+            Color colour = stats.payload switch
+            {
+                GrenadePayload.Smoke => new Color(0.75f, 0.75f, 0.75f),
+                GrenadePayload.Flash => new Color(1f, 0.95f, 0.5f),
+                _ => new Color(1f, 0.45f, 0.1f),
+            };
+
+            Color previous = Handles.color;
+            if (Event.current.type == EventType.Repaint)
+            {
+                Handles.color = new Color(colour.r, colour.g, colour.b, 0.08f);
+                Handles.SphereHandleCap(0, centre, Quaternion.identity, radius * 2f, EventType.Repaint);
+            }
+
+            Handles.color = new Color(colour.r, colour.g, colour.b, 0.9f);
+            Handles.DrawWireDisc(centre, Vector3.up, radius, 2f);
+            Handles.DrawWireDisc(centre, Vector3.right, radius);
+            Handles.DrawWireDisc(centre, Vector3.forward, radius);
+
+            string what = stats.payload switch
+            {
+                GrenadePayload.Smoke => "Smoke",
+                GrenadePayload.Flash => $"Flash {stats.flashDuration:0.#}s at centre",
+                _ => $"{stats.damage:0} damage at centre",
+            };
+            Handles.Label(centre + Vector3.up * radius, $"Radius {radius:0.#} m - {what}", EditorStyles.boldLabel);
+
+            if (stats.payload != GrenadePayload.Smoke && stats.falloff != null)
+            {
+                foreach (float share in new[] { 0.75f, 0.5f, 0.25f })
+                {
+                    float at = DistanceWhereFalloffIs(stats.falloff, share);
+                    if (at <= 0f || at >= 1f)
+                        continue;
+                    Handles.color = new Color(colour.r, colour.g, colour.b, 0.35f + share * 0.4f);
+                    Handles.DrawWireDisc(centre, Vector3.up, radius * at);
+                    string value = stats.payload == GrenadePayload.Flash ? $"{stats.flashDuration * share:0.#}s" : $"{stats.damage * share:0}";
+                    Handles.Label(centre + Vector3.right * radius * at, $"{value} ({share:P0})", EditorStyles.miniLabel);
+                }
+            }
+
+            Handles.color = previous;
+        }
+
+        /// <summary>The open grenade prefab, else the selected object, else what the Scene view looks at.</summary>
+        private static Vector3 RadiusPreviewCentre(SceneView view)
+        {
+            PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
+            if (stage != null && stage.prefabContentsRoot.GetComponent<GrenadeProjectile>() != null)
+                return stage.prefabContentsRoot.transform.position;
+            if (Selection.activeTransform != null)
+                return Selection.activeTransform.position;
+            return view.pivot;
+        }
+
+        /// <summary>The first distance (0-1 of the radius) where the falloff curve drops to <paramref name="share"/>.</summary>
+        private static float DistanceWhereFalloffIs(AnimationCurve falloff, float share)
+        {
+            const int steps = 64;
+            for (int i = 1; i <= steps; i++)
+            {
+                float t = i / (float)steps;
+                if (falloff.Evaluate(t) <= share)
+                    return t;
+            }
+
+            return 1f;
+        }
+
         // --- Pawn ---------------------------------------------------------------------------------
 
         private void DrawPawn()
@@ -650,7 +806,11 @@ namespace Fate.EditorTools
             pawn = (GameObject)EditorGUILayout.ObjectField(new GUIContent("Pawn prefab", "A character pawn prefab with Weapon Firing."), pawn, typeof(GameObject), false);
             editing = (GrenadeArchetype)EditorGUILayout.ObjectField(new GUIContent("Starting grenade", "Given on spawn (placeholder until loadouts). Optional."), editing, typeof(GrenadeArchetype), false);
             if (editing != null)
-                startingCount = EditorGUILayout.IntSlider("Count", startingCount, 1, Mathf.Max(1, editing.Stats.maxCarried));
+            {
+                GrenadeThrower existing = pawn != null ? pawn.GetComponentInChildren<GrenadeThrower>(true) : null;
+                int max = existing != null ? existing.MaxGrenades : 4;
+                startingCount = EditorGUILayout.IntSlider(new GUIContent("Count", "Up to the pawn's carry limit (all grenade types together), set in the Character Creator's Inventory tab."), startingCount, 1, Mathf.Max(1, max));
+            }
 
             string problem = PawnProblem();
             if (problem != null)

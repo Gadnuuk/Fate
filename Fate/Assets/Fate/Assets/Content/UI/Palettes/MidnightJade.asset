@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MidnightJade
   m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.UIStyle.UIPalette
   displayName: Midnight Jade
-  theme: {fileID: 0}
+  theme: {fileID: -4733365628477956816, guid: 7a996506732d406449f70cdfd5db184d, type: 3}
   background: {r: 0.03137255, g: 0.06666667, b: 0.05882353, a: 1}
   backdrop: {r: 0.03137255, g: 0.06666667, b: 0.05882353, a: 0.75}
   surface: {r: 0.05882353, g: 0.1098039, b: 0.09803922, a: 0.95}

@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: SMG
   preferredMounts:
-  - {fileID: 11400000, guid: 4c9a69f1a46685143b49684205562157, type: 2}
+  - {fileID: 11400000, guid: c2088146e469da74e9b2eee867763fad, type: 2}
   - {fileID: 11400000, guid: 51337cb6d7b15f4439d62c72593dd435, type: 2}
   - {fileID: 11400000, guid: 2d8d731246cf1704d866814c1a91c928, type: 2}

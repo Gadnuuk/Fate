@@ -62,6 +62,9 @@ namespace Fate.Systems.Character
         /// <summary>The current lean, -1 (left) .. 1 (right).</summary>
         public float Amount { get; private set; }
 
+        /// <summary>The roll currently applied to the lean bone, in degrees around the body's forward axis.</summary>
+        public float RollDegrees => -Amount * maxAngle;
+
         /// <summary>When true, input is ignored and the lean follows <see cref="SetNetworkTarget"/> (other players' copies).</summary>
         public bool DrivenExternally { get; set; }
 
@@ -133,7 +136,7 @@ namespace Fate.Systems.Character
                 return;
 
             // Negative roll around forward leans right (matches the kit's sign).
-            _bone.rotation = Quaternion.AngleAxis(-Amount * maxAngle, body.forward) * _bone.rotation;
+            _bone.rotation = Quaternion.AngleAxis(RollDegrees, body.forward) * _bone.rotation;
         }
     }
 }

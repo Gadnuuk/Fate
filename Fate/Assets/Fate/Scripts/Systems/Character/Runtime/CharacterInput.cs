@@ -35,6 +35,9 @@ namespace Fate.Systems.Character
         [SerializeField] private InputAction aimAction;
         [SerializeField] private InputAction sightCycleAction;
         [SerializeField] private InputAction weaponNextAction;
+
+        [Tooltip("Axis (e.g. the scroll wheel) that steps through carried weapons: negative = next, positive = previous, so scrolling down goes forward.")]
+        [SerializeField] private InputAction weaponCycleAction;
         [SerializeField] private InputAction reloadAction;
         [SerializeField] private InputAction grenadeAction;
         [SerializeField] private InputAction grenadeCycleAction;
@@ -99,6 +102,15 @@ namespace Fate.Systems.Character
         public bool GrenadeHeld => Held(grenadeAction);
         public bool GrenadePressed => Pressed(grenadeAction);
         public bool GrenadeCyclePressed => Pressed(grenadeCycleAction);
+
+        public int WeaponCycle
+        {
+            get
+            {
+                float value = Axis(weaponCycleAction);
+                return value < 0f ? 1 : value > 0f ? -1 : 0;
+            }
+        }
 
         public int WeaponSlotPressed
         {

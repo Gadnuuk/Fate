@@ -395,10 +395,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e327f7e55afb8345b6faadb49b7bdc9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  meshRoot: {fileID: 0}
   rightHandGrip: {fileID: 4137250298493082875}
   leftHandGrip: {fileID: 8599281686304418804}
   rightHandguardGrip: {fileID: 0}
   leftHandguardGrip: {fileID: 0}
+  optics: []
   sights:
   - {fileID: 8472317673592432278}
   - {fileID: 546999446281346697}
@@ -410,7 +412,9 @@ MonoBehaviour:
   boltTravel: -0.05
   boltBackTime: 0.05
   boltReturnTime: 0.2
-  inHandOffset: {x: -0.0401, y: 0.0766, z: 0.274}
+  finish: {fileID: 0}
+  finishSlots: []
+  inHandOffset: {x: -0.01, y: 0.15, z: 0.25791624}
   holsterPosition: {x: 0, y: 0, z: 0}
   holsterRotation: {x: 0, y: 0, z: 0}
   holsterOverrides: []
@@ -576,7 +580,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3312376914885191194}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.073231824, y: -0.8744248, z: -0.46139333, w: 0.13089916}
+  m_LocalRotation: {x: -0.40539515, y: -0.45026964, z: -0.42911255, w: 0.6699063}
   m_LocalPosition: {x: -0.0226, y: -0.0579, z: -0.007}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1106,7 +1110,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7932781666825170451}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.11876293, y: -0.69934255, z: -0.7048498, w: 0.0015132723}
+  m_LocalRotation: {x: -0.095061526, y: -0.15129897, z: 0.009185183, w: 0.9838636}
   m_LocalPosition: {x: 0.049, y: -0.0055, z: -0.1542}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
