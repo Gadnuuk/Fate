@@ -30,6 +30,12 @@ namespace Fate.Systems.Weapons
         [Tooltip("State played to bring the first weapon straight into the hands on spawn.")]
         [SerializeField] private string spawnDrawState = "GunPickUp";
 
+        [Tooltip("Float parameter the switch states use as their speed multiplier - set from each weapon's switch speed.")]
+        [SerializeField] private string switchSpeedParameter = "WeaponSwitchSpeed";
+
+        private int _switchSpeedHash;
+        private bool _hasSwitchSpeed;
+
         private CarriedWeapon _pending;
         private bool _hasQueued;
         private CarriedWeapon _queued;
@@ -51,6 +57,26 @@ namespace Fate.Systems.Weapons
 
         /// <summary>Raised whenever a switch to a weapon is requested and accepted (for network sync).</summary>
         public event Action<CarriedWeapon> EquipRequested;
+
+        private void Awake()
+        {
+            _switchSpeedHash = Animator.StringToHash(switchSpeedParameter);
+            if (animator != null)
+            {
+                foreach (AnimatorControllerParameter parameter in animator.parameters)
+                {
+                    if (parameter.nameHash == _switchSpeedHash && parameter.type == AnimatorControllerParameterType.Float)
+                        _hasSwitchSpeed = true;
+                }
+            }
+        }
+
+        /// <summary>Plays the switch states at <paramref name="weapon"/>'s switch speed.</summary>
+        private void SetSwitchSpeed(CarriedWeapon weapon)
+        {
+            if (_hasSwitchSpeed && weapon != null)
+                animator.SetFloat(_switchSpeedHash, Mathf.Max(0.05f, weapon.Stats.switchSpeed));
+        }
 
         private void OnEnable()
         {
@@ -102,6 +128,7 @@ namespace Fate.Systems.Weapons
             }
 
             _pending = weapon;
+            SetSwitchSpeed(Current);
             animator.CrossFadeInFixedTime(putAway, crossFadeTime, weaponLayer);
         }
 
@@ -126,6 +153,7 @@ namespace Fate.Systems.Weapons
             string state = spawn ? spawnDrawState : MountFor(weapon)?.DrawState;
             if (string.IsNullOrEmpty(state))
                 state = spawnDrawState;
+            SetSwitchSpeed(weapon);
             animator.CrossFadeInFixedTime(state, crossFadeTime, weaponLayer);
         }
 
@@ -195,6 +223,15 @@ namespace Fate.Systems.Weapons
             }
         }
 
+        private float _inHandOffsetBlend;
+
+        /// <summary>Re-applies the held weapon's in-hand offset (e.g. after it was tuned).</summary>
+        public void RefreshInHandOffset()
+        {
+            if (mounts != null && mounts.InHandOffsetPoint != null)
+                mounts.InHandOffsetPoint.localPosition = Current != null && Current.Archetype != null ? Current.Archetype.InHandOffset * _inHandOffsetBlend : Vector3.zero;
+        }
+
         internal void SetChannel(WeaponSwitchChannel channel, float value)
         {
             switch (channel)
@@ -212,8 +249,8 @@ namespace Fate.Systems.Weapons
                     if (Current != null) Current.HeldInLeftHand = Mathf.Clamp01(value);
                     break;
                 case WeaponSwitchChannel.InHandOffset:
-                    if (mounts != null && mounts.InHandOffsetPoint != null)
-                        mounts.InHandOffsetPoint.localPosition = Current != null ? Current.Stats.inHandOffset * value : Vector3.zero;
+                    _inHandOffsetBlend = value;
+                    RefreshInHandOffset();
                     break;
             }
         }

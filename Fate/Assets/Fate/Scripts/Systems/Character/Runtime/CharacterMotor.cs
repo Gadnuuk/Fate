@@ -309,6 +309,26 @@ namespace Fate.Systems.Character
             return !Physics.SphereCast(transform.position, _controller.radius, Vector3.up, out _, castDistance, groundMask, QueryTriggerInteraction.Ignore);
         }
 
+        /// <summary>
+        /// Changes the collider's standing height, radius and crouch height (e.g. from a body
+        /// profile), taking effect straight away in whatever state the character is in.
+        /// </summary>
+        public void SetColliderSize(float standingHeight, float radius, float crouchHeight)
+        {
+            if (_controller == null)
+                _controller = GetComponent<CharacterController>();
+
+            _standingColliderHeight = Mathf.Max(radius * 2f, standingHeight);
+            crouchColliderHeight = Mathf.Max(radius * 2f, crouchHeight);
+            _controller.radius = radius;
+
+            bool reduced = State == CharacterMotorState.Crouching || State == CharacterMotorState.Rolling;
+            float height = reduced ? crouchColliderHeight : _standingColliderHeight;
+            _colliderResizeT = 1f;
+            _controller.height = height;
+            _controller.center = new Vector3(_controller.center.x, height / 2f, _controller.center.z);
+        }
+
         private void BeginColliderResize(float targetHeight)
         {
             _colliderFromHeight = _controller.height;

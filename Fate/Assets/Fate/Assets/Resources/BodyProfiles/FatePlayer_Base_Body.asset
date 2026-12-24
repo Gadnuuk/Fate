@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d3559a831ead664f961e51ee03c5729, type: 3}
+  m_Name: FatePlayer_Base_Body
+  m_EditorClassIdentifier: 
+  attachmentPoints:
+  - name: PistolSotObject
+    bone: 2
+    position: {x: -0.31387478, y: 9.883671, z: -0.0000104904175}
+    rotation: {x: 1.818939, y: 270.00046, z: 89.99999}
+  - name: CameraAimPosition
+    bone: 10
+    position: {x: 4.109955, y: 5.768373, z: 7.0044417}
+    rotation: {x: -0.000010245283, y: 0, z: 0}
+  - name: DefaultCameraPosition
+    bone: 10
+    position: {x: -2.571141e-13, y: 8.034552, z: -0.7210796}
+    rotation: {x: -0.000010245283, y: 0, z: 0}
+  - name: RightHandSlotPivot
+    bone: 18
+    position: {x: 6.25, y: -0.000013462035, z: -4.7}
+    rotation: {x: 359.3305, y: 108.19, z: 273.8}
+  - name: SMGSlotObject
+    bone: 54
+    position: {x: -11.965015, y: -16.03054, z: 4.8413277}
+    rotation: {x: 37.472767, y: 118.96069, z: 295.18805}
+  - name: Rifle1SlotObject
+    bone: 54
+    position: {x: 5.626425, y: 8.765547, z: 9.270621}
+    rotation: {x: 23.586502, y: 89.99999, z: 137.84001}
+  - name: Rifle2SlotObject
+    bone: 54
+    position: {x: -1.5945616, y: 19.383537, z: -12.745807}
+    rotation: {x: 27.826523, y: 89.99997, z: 219.73993}
+  handGripsSet: 1
+  rightHandGrip:
+    position: {x: -0.0582444, y: 0.1974953, z: -0.014754497}
+    rotation: {x: 335.84, y: 180, z: 180}
+  leftHandGrip:
+    position: {x: 0.024664242, y: 0.015028965, z: 0.06}
+    rotation: {x: 10.199963, y: 273.4766, z: 324.98456}
+  colliderHeight: 1.7511163
+  colliderRadius: 0.30902052
+  crouchColliderHeight: 1.0300684

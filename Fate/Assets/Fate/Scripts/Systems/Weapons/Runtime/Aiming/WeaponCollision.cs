@@ -60,7 +60,7 @@ namespace Fate.Systems.Weapons
             CarriedWeapon weapon = switcher != null ? switcher.Current : null;
             float detectionLength = weapon != null ? weapon.Stats.wallCheckLength : 0f;
             float maxPullBack = weapon != null ? weapon.Stats.wallMaxPullBack : 0f;
-            Vector3 rayOffset = weapon != null ? weapon.Stats.inHandOffset + new Vector3(0f, 0.05f, 0f) : Vector3.zero;
+            Vector3 rayOffset = weapon != null ? weapon.Archetype.InHandOffset +new Vector3(0f, 0.05f, 0f) : Vector3.zero;
 
             if (rayStartPoint != null && viewOrienter != null && detectionLength > 0f)
             {

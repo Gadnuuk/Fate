@@ -113,6 +113,16 @@ namespace Fate.EditorTools
             ScaleCollider(pawnRoot, scale, log);
             AddFirstPersonHead(pawnRoot, newAnimator, log);
 
+            // The template's body profile describes the old body - applying it would undo the re-homing above.
+            if (pawnRoot.TryGetComponent(out CharacterBodyProfileApplier applier))
+            {
+                var applierSo = new SerializedObject(applier);
+                applierSo.FindProperty("profile").objectReferenceValue = null;
+                applierSo.FindProperty("animator").objectReferenceValue = newAnimator;
+                applierSo.ApplyModifiedPropertiesWithoutUndo();
+                log.AppendLine("  ! body profile cleared (it was for the old body) - create one for this pawn in Fate → Tools → Character Creator (Edit tab)");
+            }
+
             string oldName = oldModel.name;
             Object.DestroyImmediate(oldModel.gameObject);
             newModelGo.name = modelPrefab.name;

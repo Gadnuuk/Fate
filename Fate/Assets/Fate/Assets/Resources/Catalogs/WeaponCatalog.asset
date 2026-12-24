@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c128f5d07f7647d4eb67d17b2d336d20, type: 3}
+  m_Name: WeaponCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.Weapons.WeaponCatalog
+  weapons:
+  - {fileID: 11400000, guid: 0004d6db52077eb4ba36e65f12643878, type: 2}
+  - {fileID: 11400000, guid: 7044307090783cc4b8744bbb0f7089cb, type: 2}
+  - {fileID: 11400000, guid: 306596e8cfad96249812b1baa4875311, type: 2}
+  - {fileID: 11400000, guid: 59983fdf3b9665a408ed9c8a8bbf4268, type: 2}
+  - {fileID: 11400000, guid: 277018d078fa483e8538d54f7d120f4a, type: 2}
+  - {fileID: 11400000, guid: 8b4d9dd581045f44795be4805f22e50f, type: 2}

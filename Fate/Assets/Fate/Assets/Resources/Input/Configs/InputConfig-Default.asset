@@ -277,3 +277,39 @@ MonoBehaviour:
       GamepadAxis: 0
       GamepadPositive: 0
       GamepadNegative: 0
+  - Action: {fileID: 11400000, guid: 0eec3a10594c4e7a8a4a01732910e071, type: 2}
+    Definition:
+      Kind: 0
+      KeyboardKey: 53
+      KeyboardPositive: 0
+      KeyboardNegative: 0
+      MouseAxis: 0
+      MouseSensitivity: 1
+      GamepadButton: 0
+      GamepadAxis: 0
+      GamepadPositive: 0
+      GamepadNegative: 0
+  - Action: {fileID: 11400000, guid: 7c3e1a90b2d44f6e9a51c0d8e4f2a601, type: 2}
+    Definition:
+      Kind: 0
+      KeyboardKey: 103
+      KeyboardPositive: 0
+      KeyboardNegative: 0
+      MouseAxis: 0
+      MouseSensitivity: 1
+      GamepadButton: 6
+      GamepadAxis: 0
+      GamepadPositive: 0
+      GamepadNegative: 0
+  - Action: {fileID: 11400000, guid: 7c3e1a90b2d44f6e9a51c0d8e4f2a602, type: 2}
+    Definition:
+      Kind: 0
+      KeyboardKey: 116
+      KeyboardPositive: 0
+      KeyboardNegative: 0
+      MouseAxis: 0
+      MouseSensitivity: 1
+      GamepadButton: 13
+      GamepadAxis: 0
+      GamepadPositive: 0
+      GamepadNegative: 0

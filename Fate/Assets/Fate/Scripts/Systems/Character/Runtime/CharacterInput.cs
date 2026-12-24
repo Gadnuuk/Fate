@@ -36,6 +36,8 @@ namespace Fate.Systems.Character
         [SerializeField] private InputAction sightCycleAction;
         [SerializeField] private InputAction weaponNextAction;
         [SerializeField] private InputAction reloadAction;
+        [SerializeField] private InputAction grenadeAction;
+        [SerializeField] private InputAction grenadeCycleAction;
 
         [Tooltip("Index 0 selects weapon slot 1, index 1 slot 2, and so on.")]
         [SerializeField] private InputAction[] weaponSlotActions = new InputAction[4];
@@ -94,6 +96,9 @@ namespace Fate.Systems.Character
         public bool InteractPressed => Pressed(interactAction);
         public bool WeaponNextPressed => Pressed(weaponNextAction);
         public bool ReloadPressed => Pressed(reloadAction);
+        public bool GrenadeHeld => Held(grenadeAction);
+        public bool GrenadePressed => Pressed(grenadeAction);
+        public bool GrenadeCyclePressed => Pressed(grenadeCycleAction);
 
         public int WeaponSlotPressed
         {

@@ -74,6 +74,9 @@ namespace Fate.Systems.Weapons
         public float roundLoadTime = 0.5f;
 
         [Header("Handling")]
+        [Tooltip("Speed of the put-away and draw animations for this weapon (like Destiny's handling). Higher = faster swaps. The Character Creator shows the resulting seconds.")]
+        public float switchSpeed = 1f;
+
         public WeaponRecoilProfile recoil = new();
 
         [Tooltip("Degrees the weapon lags behind fast turns at full look speed.")]
@@ -87,9 +90,6 @@ namespace Fate.Systems.Weapons
 
         [Tooltip("How far it can slide back from a wall before it's lowered instead.")]
         public float wallMaxPullBack = 0.1f;
-
-        [Tooltip("Where the weapon sits in the hand relative to the grip pose.")]
-        public Vector3 inHandOffset;
 
         /// <summary>A copy of the numbers. The recoil profile is shared with the original - curves aren't rolled.</summary>
         public WeaponStats Clone()

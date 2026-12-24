@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 154e542aac0942d980586a58791d6b57, type: 3}
+  m_Name: Frag_Grenade_Blast
+  m_EditorClassIdentifier: 
+  slot: 6
+  prefabs:
+  - {fileID: 6143467867895953418, guid: be01741081bb2c944aad51a527b3e120, type: 3}
+  lifetime: 4

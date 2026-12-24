@@ -12,7 +12,7 @@ namespace Fate.EditorTools
     // Safe to delete once the project is fully on URP.
     public static class URPMigrationTools
     {
-        [MenuItem("Tools/Fate/URP Migration/Convert Legacy Particle Shaders (Additive + AlphaBlended Premultiply)")]
+        [MenuItem("Fate/Tools/URP Migration/Convert Legacy Particle Shaders (Additive + AlphaBlended Premultiply)", priority = 220)]
         public static void ConvertLegacyParticleShaders()
         {
             var upgraders = new List<MaterialUpgrader>();
@@ -54,7 +54,7 @@ namespace Fate.EditorTools
             mat.renderQueue = (int)RenderQueue.Transparent;
         }
 
-        [MenuItem("Tools/Fate/URP Migration/Wire Up URP Pipeline Assets")]
+        [MenuItem("Fate/Tools/URP Migration/Wire Up URP Pipeline Assets", priority = 221)]
         public static void WireUpPipelineAssets()
         {
             var pcAsset = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");

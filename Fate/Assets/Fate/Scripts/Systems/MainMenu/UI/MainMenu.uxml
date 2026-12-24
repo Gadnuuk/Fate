@@ -15,6 +15,7 @@
                 <engine:Button name="configure-controllers-button" text="Configure Controllers" class="menu-button" />
                 <engine:Button name="settings-button" text="Settings" class="menu-button" />
                 <engine:Button name="credits-button" text="Credits" class="menu-button" />
+                <engine:Button name="back-to-title-button" text="Back to Title" class="menu-button" />
             </engine:VisualElement>
             <engine:VisualElement name="menu-right-area" class="right-area">
                 <engine:VisualElement name="profile-row" class="profile-row">
@@ -37,5 +38,6 @@
                 <engine:Button name="login-cancel-button" text="Cancel" class="menu-button login-cancel-button" />
             </engine:VisualElement>
         </engine:VisualElement>
+        <engine:Label name="version-label" text="v0.0" picking-mode="Ignore" class="version-label" />
     </engine:VisualElement>
 </engine:UXML>

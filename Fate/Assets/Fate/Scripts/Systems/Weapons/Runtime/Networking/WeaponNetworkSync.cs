@@ -140,7 +140,7 @@ namespace Fate.Systems.Weapons
                     if (archetype != null)
                         carrier.Add(WeaponInstance.Create(archetype));
                     else
-                        Debug.LogWarning($"{nameof(WeaponNetworkSync)}: unknown weapon id '{id}' - is its archetype under Resources/{WeaponCatalog.ResourcesFolder}?", this);
+                        Debug.LogWarning($"{nameof(WeaponNetworkSync)}: unknown weapon id '{id}' - is it listed in the {nameof(WeaponCatalog)} (Resources/{WeaponCatalog.ResourcePath})?", this);
                 }
             }
 

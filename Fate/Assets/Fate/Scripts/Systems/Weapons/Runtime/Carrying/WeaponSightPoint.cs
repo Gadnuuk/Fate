@@ -17,6 +17,9 @@ namespace Fate.Systems.Weapons
 
         public Vector3 Rotation => rotation;
 
+        /// <summary>Replaces the aim rotation on this instance (e.g. an optic remounted upright no longer needs its cant).</summary>
+        public void SetRotation(Vector3 value) => rotation = value;
+
         /// <summary>Turns the scope camera on or off.</summary>
         public void SetLive(bool live)
         {

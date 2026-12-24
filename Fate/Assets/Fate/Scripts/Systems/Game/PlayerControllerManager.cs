@@ -114,6 +114,19 @@ namespace Fate.Systems.Game
                 SpawnController(assignment.PlayerId, assignment.Device);
         }
 
+        /// <summary>Destroys the per-player controller owned by <paramref name="playerId"/>, if one is spawned.</summary>
+        public void DespawnController(PlayerId playerId)
+        {
+            if (!_controllersByPlayerId.TryGetValue(playerId, out PlayerController controller))
+                return;
+
+            _controllersByPlayerId.Remove(playerId);
+            _activeControllers.Remove(controller);
+            if (controller != null)
+                Destroy(controller.gameObject);
+            LayoutChanged?.Invoke();
+        }
+
         /// <summary>Destroys every current per-player controller. The global controller is never touched.</summary>
         public void DespawnActiveControllers()
         {

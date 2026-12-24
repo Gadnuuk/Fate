@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a3bd23b0f3a4d54691fb88521f919e8, type: 3}
+  m_Name: Frag_Grenade
+  m_EditorClassIdentifier: 
+  id: 
+  displayName: Frag Grenade
+  icon: {fileID: 0}
+  projectile: {fileID: 8527035094002162198, guid: 62305f93a0d5f1c408888822272adf84, type: 3}
+  stats:
+    maxCarried: 3
+    throwCooldown: 0.8
+    throwSpeed: 18
+    throwAngle: 8
+    inheritVelocity: 0.6
+    spin: 540
+    releaseDelay: 0.12
+    trigger: 0
+    fuseTime: 3.5
+    canCook: 1
+    armTime: 0.15
+    payload: 0
+    radius: 6
+    damage: 120
+    falloff:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    force: 900
+    upwardsModifier: 0.6
+    blockedByWalls: 1
+    flashDuration: 4
+  finish: {fileID: 0}
+  audioProfile: {fileID: 11400000, guid: 3d47bdfbaff144c2ae40664fff743b33, type: 2}
+  vfxProfile: {fileID: 11400000, guid: 291363ca6c081aa4a849be7c9e6bc38a, type: 2}

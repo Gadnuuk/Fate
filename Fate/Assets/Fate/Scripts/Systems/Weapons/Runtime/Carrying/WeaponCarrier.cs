@@ -11,7 +11,7 @@ namespace Fate.Systems.Weapons
         public WeaponInstance Instance { get; }
         public WeaponModel Model { get; }
 
-        /// <summary>Where it's shown while not in hand, or null if no mount was free (then it's hidden).</summary>
+        /// <summary>Where it's shown while not in hand (possibly shared with another weapon when all its mounts are taken), or null if this character has none of its mounts (then it's hidden).</summary>
         public WeaponMount Mount { get; internal set; }
 
         /// <summary>0 = on its mount, 1 = in hand. Driven by the switch animations.</summary>
@@ -32,7 +32,7 @@ namespace Fate.Systems.Weapons
 
     /// <summary>
     /// The weapons a character is carrying: spawns their models, puts each on a free mount of its
-    /// class (or hides it if none is free), and places every model each frame between its mount
+    /// class (sharing one if all are taken), and places every model each frame between its mount
     /// and the hand. Purely mechanical - it never decides what a character is *allowed* to carry;
     /// that's the game design layer, which calls <see cref="Add"/> / <see cref="Remove"/>.
     /// Which weapon is in hand is <see cref="WeaponSwitcher"/>'s job.
@@ -104,6 +104,8 @@ namespace Fate.Systems.Weapons
             }
 
             WeaponModel model = Instantiate(instance.Archetype.Model, modelRoot != null ? modelRoot : transform);
+            model.UseOptic(instance.Archetype.Optic);
+            model.ApplyFinish(instance.Archetype.Finish);
             var carried = new CarriedWeapon(instance, model) { Mount = FreeMountFor(instance.Archetype.Class) };
             _carried.Add(carried);
 
@@ -146,6 +148,14 @@ namespace Fate.Systems.Weapons
             foreach (WeaponMount mount in weaponClass.PreferredMounts)
             {
                 if (mount != null && mounts.GetPoint(mount) != null && !IsMountUsed(mount))
+                    return mount;
+            }
+
+            // All taken: share the first one this character has rather than hide the weapon
+            // (it hangs in the same spot as the weapon already there).
+            foreach (WeaponMount mount in weaponClass.PreferredMounts)
+            {
+                if (mount != null && mounts.GetPoint(mount) != null)
                     return mount;
             }
 
@@ -199,9 +209,10 @@ namespace Fate.Systems.Weapons
                     continue;
                 }
 
+                carried.Model.HolsteredPose(carried.Mount, mountPoint, out Vector3 holsterPosition, out Quaternion holsterRotation);
                 carried.Model.transform.SetPositionAndRotation(
-                    Vector3.Lerp(mountPoint.position, handPosition, carried.InHand),
-                    Quaternion.Lerp(mountPoint.rotation, handRotation, carried.InHand));
+                    Vector3.Lerp(holsterPosition, handPosition, carried.InHand),
+                    Quaternion.Lerp(holsterRotation, handRotation, carried.InHand));
             }
         }
     }

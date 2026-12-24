@@ -147,13 +147,13 @@ AnimatorState:
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
   m_Mirror: 0
-  m_SpeedParameterActive: 0
+  m_SpeedParameterActive: 1
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: -5804176079152340984, guid: 0ab042ede6df83a4cae288f199b749f2, type: 3}
   m_Tag: 
-  m_SpeedParameter: 
+  m_SpeedParameter: WeaponSwitchSpeed
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
@@ -440,13 +440,13 @@ AnimatorState:
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
   m_Mirror: 0
-  m_SpeedParameterActive: 0
+  m_SpeedParameterActive: 1
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 5425949945645904695, guid: 0ab042ede6df83a4cae288f199b749f2, type: 3}
   m_Tag: 
-  m_SpeedParameter: 
+  m_SpeedParameter: WeaponSwitchSpeed
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
@@ -547,13 +547,13 @@ AnimatorState:
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
   m_Mirror: 0
-  m_SpeedParameterActive: 0
+  m_SpeedParameterActive: 1
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: -4593717899887313768, guid: 0ab042ede6df83a4cae288f199b749f2, type: 3}
   m_Tag: 
-  m_SpeedParameter: 
+  m_SpeedParameter: WeaponSwitchSpeed
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
@@ -575,13 +575,13 @@ AnimatorState:
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
   m_Mirror: 0
-  m_SpeedParameterActive: 0
+  m_SpeedParameterActive: 1
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: -6703026045150478188, guid: 0ab042ede6df83a4cae288f199b749f2, type: 3}
   m_Tag: 
-  m_SpeedParameter: 
+  m_SpeedParameter: WeaponSwitchSpeed
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
@@ -650,13 +650,13 @@ AnimatorState:
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
   m_Mirror: 0
-  m_SpeedParameterActive: 0
+  m_SpeedParameterActive: 1
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 6951332662214254420, guid: 0ab042ede6df83a4cae288f199b749f2, type: 3}
   m_Tag: 
-  m_SpeedParameter: 
+  m_SpeedParameter: WeaponSwitchSpeed
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
@@ -845,13 +845,13 @@ AnimatorState:
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
   m_Mirror: 0
-  m_SpeedParameterActive: 0
+  m_SpeedParameterActive: 1
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: -7847428926507165888, guid: 0ab042ede6df83a4cae288f199b749f2, type: 3}
   m_Tag: 
-  m_SpeedParameter: 
+  m_SpeedParameter: WeaponSwitchSpeed
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
@@ -898,13 +898,13 @@ AnimatorState:
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
   m_Mirror: 0
-  m_SpeedParameterActive: 0
+  m_SpeedParameterActive: 1
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 2676218777957391936, guid: 0ab042ede6df83a4cae288f199b749f2, type: 3}
   m_Tag: 
-  m_SpeedParameter: 
+  m_SpeedParameter: WeaponSwitchSpeed
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
@@ -1219,13 +1219,13 @@ AnimatorState:
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
   m_Mirror: 0
-  m_SpeedParameterActive: 0
+  m_SpeedParameterActive: 1
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: -1160820156178617941, guid: 0ab042ede6df83a4cae288f199b749f2, type: 3}
   m_Tag: 
-  m_SpeedParameter: 
+  m_SpeedParameter: WeaponSwitchSpeed
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
@@ -1260,6 +1260,12 @@ AnimatorController:
   m_Name: FateCharacter
   serializedVersion: 5
   m_AnimatorParameters:
+  - m_Name: WeaponSwitchSpeed
+    m_Type: 1
+    m_DefaultFloat: 1
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
   - m_Name: x
     m_Type: 1
     m_DefaultFloat: 0
@@ -2952,13 +2958,13 @@ AnimatorState:
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
   m_Mirror: 0
-  m_SpeedParameterActive: 0
+  m_SpeedParameterActive: 1
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: -5533483345450359335, guid: 0ab042ede6df83a4cae288f199b749f2, type: 3}
   m_Tag: 
-  m_SpeedParameter: 
+  m_SpeedParameter: WeaponSwitchSpeed
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 

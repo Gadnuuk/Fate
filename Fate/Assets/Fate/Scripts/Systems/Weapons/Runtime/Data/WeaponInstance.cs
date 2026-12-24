@@ -54,6 +54,20 @@ namespace Fate.Systems.Weapons
         public static WeaponInstance Create(WeaponArchetype archetype) =>
             archetype != null ? new WeaponInstance(archetype, archetype.BaseStats.Clone()) : null;
 
+        /// <summary>
+        /// Replaces this weapon's stats with a copy of <paramref name="source"/> (the recoil profile
+        /// is shared, as with <see cref="WeaponStats.Clone"/>). For live tuning - the Character Creator
+        /// pushes archetype edits to weapons already spawned. Rounds are kept (clamped).
+        /// </summary>
+        public void ApplyStats(WeaponStats source)
+        {
+            if (source == null)
+                return;
+            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(source), Stats);
+            Stats.recoil = source.recoil;
+            Rounds = _rounds;
+        }
+
         public override string ToString() => Archetype != null ? Archetype.DisplayName : "(no archetype)";
     }
 }

@@ -100,6 +100,12 @@
     margin-left: 8px;
 }
 
+.profile-entry__remove {
+    margin: 0 0 0 8px;
+    padding: 0 6px;
+    min-width: 0;
+}
+
 .scene-viewport {
     flex-grow: 1;
     width: 100%;
@@ -129,4 +135,15 @@
 
 .login-cancel-button {
     margin-top: 8px;
+}
+
+/* ---------- Version label (title + main menu) ---------- */
+
+.version-label {
+    position: absolute;
+    right: 16px;
+    bottom: 12px;
+    font-size: 14px;
+    color: var(--fate-text-disabled);
+    -unity-text-align: lower-right;
 }

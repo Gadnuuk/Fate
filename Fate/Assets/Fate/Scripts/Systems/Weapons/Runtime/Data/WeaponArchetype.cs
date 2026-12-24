@@ -1,12 +1,12 @@
-using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Fate.Systems.Weapons
 {
     /// <summary>
-    /// A base weapon: its model, class, base stats and effects. Loot creates
+    /// A base weapon: its model, class, base stats, and look and sound. Loot creates
     /// <see cref="WeaponInstance"/>s from archetypes; the archetype itself never changes at runtime.
-    /// Archetypes live under Resources/<see cref="WeaponCatalog.ResourcesFolder"/> so they can be
+    /// Weapon types are listed in the <see cref="WeaponCatalog"/> so they can be
     /// looked up by <see cref="Id"/> over the network.
     /// </summary>
     [CreateAssetMenu(menuName = "Fate/Weapons/Weapon Archetype", fileName = "WeaponArchetype")]
@@ -21,51 +21,61 @@ namespace Fate.Systems.Weapons
         [Tooltip("The model shown in the hand and on the body.")]
         [SerializeField] private WeaponModel model;
 
+        [Tooltip("Which of the model's optics is fitted (by name). Empty = the model's first optic, or its first sight.")]
+        [SerializeField] private string optic;
+
+        [Tooltip("Use the in-hand offset below instead of the model's (only when this weapon type needs to sit differently from others sharing the mesh).")]
+        [SerializeField] private bool overrideInHandOffset;
+
+        [SerializeField] private Vector3 inHandOffset;
+
         [SerializeField] private WeaponStats baseStats = new();
-        [SerializeField] private WeaponEffectSet effects = new();
+
+        [Header("Look and sound")]
+        [Tooltip("The shared sounds (e.g. Rifle, Pistol).")]
+        [SerializeField] private WeaponAudioProfile audioProfile;
+
+        [Tooltip("The shared visual effects (e.g. Rifle, Shotgun).")]
+        [FormerlySerializedAs("effectProfile")]
+        [SerializeField] private WeaponVfxProfile vfxProfile;
+
+        [Tooltip("Slots filled here replace the profiles', for this weapon type only.")]
+        [SerializeField] private WeaponEffectSet effectOverrides = new();
+
+        [Tooltip("Re-skins the model with this finish when spawned. Empty = the model's own materials.")]
+        [SerializeField] private WeaponFinish finish;
 
         public string Id => string.IsNullOrEmpty(id) ? name : id;
         public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;
         public WeaponClass Class => weaponClass;
         public WeaponModel Model => model;
+        public string Optic => optic;
+        public bool OverridesInHandOffset => overrideInHandOffset;
+
+        /// <summary>Where the gun sits relative to the hand point once drawn: the model's, unless overridden here.</summary>
+        public Vector3 InHandOffset => overrideInHandOffset || model == null ? inHandOffset : model.InHandOffset;
         public WeaponStats BaseStats => baseStats;
-        public WeaponEffectSet Effects => effects;
-    }
+        public WeaponAudioProfile AudioProfile => audioProfile;
+        public WeaponVfxProfile VfxProfile => vfxProfile;
+        public WeaponEffectSet EffectOverrides => effectOverrides;
+        public WeaponFinish Finish => finish;
 
-    /// <summary>The look and sound of firing a weapon.</summary>
-    [Serializable]
-    public class WeaponEffectSet
-    {
-        public AudioClip fireSound;
-        public GameObject muzzleFlash;
-        public float muzzleFlashLifetime = 0.5f;
+        /// <summary>The sound for <paramref name="slot"/>: this type's override, else its audio profile's. May be null.</summary>
+        public WeaponSoundCue Sound(WeaponSoundSlot slot)
+        {
+            WeaponSoundCue own = effectOverrides?.Get(slot);
+            if (own != null)
+                return own;
+            return audioProfile != null ? audioProfile.Get(slot) : null;
+        }
 
-        [Tooltip("Spent casing, thrown from the model's casing port. Needs a Rigidbody.")]
-        public GameObject casing;
-        public float casingLifetime = 5f;
-
-        [Tooltip("Streak from the muzzle to where the shot landed.")]
-        public WeaponTracer tracer;
-
-        [Tooltip("Spawned where a shot hits the world.")]
-        public GameObject surfaceImpact;
-        public float surfaceImpactLifetime = 15f;
-
-        [Tooltip("Spawned where a shot hits a character (collider tagged HitBox).")]
-        public GameObject fleshImpact;
-        public float fleshImpactLifetime = 3f;
-
-        [Header("Ammo")]
-        [Tooltip("Trigger pulled on an empty magazine.")]
-        public AudioClip dryFireSound;
-
-        [Tooltip("Reload starts (magazine out).")]
-        public AudioClip reloadStartSound;
-
-        [Tooltip("Magazine in - or each round, when loading one at a time.")]
-        public AudioClip reloadLoadSound;
-
-        [Tooltip("Reload done (e.g. charging handle).")]
-        public AudioClip reloadEndSound;
+        /// <summary>The effect for <paramref name="slot"/>: this type's override, else its VFX profile's. May be null.</summary>
+        public WeaponVfx Vfx(WeaponVfxSlot slot)
+        {
+            WeaponVfx own = effectOverrides?.Get(slot);
+            if (own != null)
+                return own;
+            return vfxProfile != null ? vfxProfile.Get(slot) : null;
+        }
     }
 }

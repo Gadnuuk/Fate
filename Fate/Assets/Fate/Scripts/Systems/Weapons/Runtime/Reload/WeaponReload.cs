@@ -230,7 +230,7 @@ namespace Fate.Systems.Weapons
                 aimDownSights.AimBlocked = true;
             }
 
-            weapon.Model?.PlaySound(weapon.Archetype.Effects.reloadStartSound);
+            weapon.Model?.PlaySound(weapon.Archetype.Sound(WeaponSoundSlot.ReloadStart));
             ReloadStarted?.Invoke(weapon);
         }
 
@@ -238,7 +238,7 @@ namespace Fate.Systems.Weapons
         {
             _stageTime += deltaTime;
             WeaponStats stats = _weapon.Stats;
-            WeaponEffectSet effects = _weapon.Archetype.Effects;
+            WeaponSoundCue loadSound = _weapon.Archetype.Sound(WeaponSoundSlot.ReloadLoad);
 
             switch (Stage)
             {
@@ -247,7 +247,7 @@ namespace Fate.Systems.Weapons
                     {
                         _committed = true;
                         LoadRounds(_weapon.Stats.magazineSize);
-                        _weapon.Model?.PlaySound(effects.reloadLoadSound);
+                        _weapon.Model?.PlaySound(loadSound);
                     }
 
                     if (_stageTime >= _stageDuration)
@@ -264,7 +264,7 @@ namespace Fate.Systems.Weapons
                     {
                         _committed = true;
                         LoadRounds(1);
-                        _weapon.Model?.PlaySound(effects.reloadLoadSound);
+                        _weapon.Model?.PlaySound(loadSound);
                     }
 
                     if (_stageTime >= _stageDuration)
@@ -306,7 +306,7 @@ namespace Fate.Systems.Weapons
         private void Finish()
         {
             CarriedWeapon weapon = _weapon;
-            weapon.Model?.PlaySound(weapon.Archetype.Effects.reloadEndSound);
+            weapon.Model?.PlaySound(weapon.Archetype.Sound(WeaponSoundSlot.ReloadEnd));
             End();
             ReloadFinished?.Invoke(weapon);
         }

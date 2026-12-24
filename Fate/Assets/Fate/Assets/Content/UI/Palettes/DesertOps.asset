@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 783a8f4e84c04b47905fe88a4c7cefb1, type: 3}
+  m_Name: DesertOps
+  m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.UIStyle.UIPalette
+  displayName: Desert Ops
+  theme: {fileID: 0}
+  background: {r: 0.07843137, g: 0.06666667, b: 0.04705882, a: 1}
+  backdrop: {r: 0.07843137, g: 0.06666667, b: 0.04705882, a: 0.75}
+  surface: {r: 0.1215686, g: 0.1019608, b: 0.0745098, a: 0.95}
+  surfaceRaised: {r: 0.1686275, g: 0.1411765, b: 0.1019608, a: 1}
+  primary: {r: 0.8784314, g: 0.6431373, b: 0.345098, a: 1}
+  secondary: {r: 0.7882353, g: 0.7176471, b: 0.6117647, a: 1}
+  tertiary: {r: 0.4784314, g: 0.4156863, b: 0.3215686, a: 1}
+  text: {r: 0.9490196, g: 0.9176471, b: 0.8627451, a: 1}
+  textMuted: {r: 0.6588235, g: 0.6039216, b: 0.5176471, a: 1}
+  textDisabled: {r: 0.4, g: 0.3607843, b: 0.3058824, a: 1}
+  success: {r: 0.5607843, g: 0.7960784, b: 0.4196078, a: 1}
+  warning: {r: 0.9490196, g: 0.7568627, b: 0.3058824, a: 1}
+  danger: {r: 0.8862745, g: 0.3333333, b: 0.2313725, a: 1}
+  border: {r: 0.8784314, g: 0.6431373, b: 0.345098, a: 0.22}
+  softAlpha: 0.18
+  mutedAlpha: 0.55
+  cornerRadius: 2
+  borderWidth: 1
+  font: {fileID: 0}

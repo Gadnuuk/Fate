@@ -24,8 +24,11 @@ namespace Fate.Systems.Character
         [Tooltip("Optional. The elbow bends toward this point.")]
         [SerializeField] private Transform elbowHint;
 
-        [Tooltip("Offset from the target, in the target's space.")]
+        [Tooltip("Offset from the target, in the target's space. Corrects for this body's hand (set from the body profile).")]
         [SerializeField] private Vector3 positionOffset;
+
+        [Tooltip("Hand rotation relative to the target, in degrees. Corrects for this body's hand bone axes (set from the body profile).")]
+        [SerializeField] private Vector3 rotationOffset;
 
         [Range(0f, 1f)] [SerializeField] private float weight = 1f;
         [Range(0f, 1f)] [SerializeField] private float positionWeight = 1f;
@@ -35,6 +38,26 @@ namespace Fate.Systems.Character
 
         public Transform Target { get => target; set => target = value; }
         public float Weight { get => weight; set => weight = Mathf.Clamp01(value); }
+
+        /// <summary>LeftHand or RightHand.</summary>
+        public HumanBodyBones Hand => hand;
+
+        public Vector3 PositionOffset => positionOffset;
+        public Vector3 RotationOffset => rotationOffset;
+
+        /// <summary>Where the hand goes relative to a grip: position in the grip's space, rotation in degrees.</summary>
+        public void SetGripOffset(Vector3 position, Vector3 rotation)
+        {
+            positionOffset = position;
+            rotationOffset = rotation;
+        }
+
+        /// <summary>The pose the hand is solved to for <paramref name="grip"/> (for tools).</summary>
+        public void GoalFor(Transform grip, out Vector3 position, out Quaternion rotation)
+        {
+            position = grip.position + grip.rotation * positionOffset;
+            rotation = grip.rotation * Quaternion.Euler(rotationOffset);
+        }
 
         private void Awake() => ResolveBones();
 
@@ -51,21 +74,29 @@ namespace Fate.Systems.Character
         }
 
         /// <summary>Called by <see cref="CharacterRigRunner"/> once the weapon is in place.</summary>
-        public void Solve()
+        public void Solve() => Solve(target, weight);
+
+        /// <summary>
+        /// Solves toward <paramref name="goalTarget"/> at <paramref name="goalWeight"/> without
+        /// touching <see cref="Target"/> / <see cref="Weight"/> (e.g. editor previews, which must
+        /// not change the prefab).
+        /// </summary>
+        public void Solve(Transform goalTarget, float goalWeight)
         {
-            if (target == null || _upper == null || _lower == null || _end == null || weight <= 0f)
+            if (_upper == null)
+                ResolveBones();
+            if (goalTarget == null || _upper == null || _lower == null || _end == null || goalWeight <= 0f)
                 return;
 
-            Quaternion endTargetRotation = target.rotation;
-            Vector3 offset = target.right * positionOffset.x + target.up * positionOffset.y + target.forward * positionOffset.z;
-            Vector3 goal = Vector3.Lerp(_end.position, target.position + offset, positionWeight * weight);
+            GoalFor(goalTarget, out Vector3 goalPosition, out Quaternion endTargetRotation);
+            Vector3 goal = Vector3.Lerp(_end.position, goalPosition, positionWeight * goalWeight);
 
             SolveTwoBone(goal);
 
             if (elbowHint != null)
-                AimElbow(goal);
+                AimElbow(goal, goalWeight);
 
-            _end.rotation = Quaternion.Lerp(_end.rotation, endTargetRotation, rotationWeight * weight);
+            _end.rotation = Quaternion.Lerp(_end.rotation, endTargetRotation, rotationWeight * goalWeight);
         }
 
         private void SolveTwoBone(Vector3 goal)
@@ -90,7 +121,7 @@ namespace Fate.Systems.Character
         }
 
         /// <summary>Spins the solved arm around the shoulder->goal line so the elbow faces the hint.</summary>
-        private void AimElbow(Vector3 goal)
+        private void AimElbow(Vector3 goal, float goalWeight)
         {
             Vector3 shoulder = _upper.position;
             Vector3 axis = goal - shoulder;
@@ -104,7 +135,7 @@ namespace Fate.Systems.Character
                 return;
 
             float angle = Vector3.SignedAngle(elbowDir, hintDir, axis);
-            _upper.rotation = Quaternion.AngleAxis(angle * weight, axis) * _upper.rotation;
+            _upper.rotation = Quaternion.AngleAxis(angle * goalWeight, axis) * _upper.rotation;
         }
 
         private static float TriangleAngle(float opposite, Vector3 side1, Vector3 side2)

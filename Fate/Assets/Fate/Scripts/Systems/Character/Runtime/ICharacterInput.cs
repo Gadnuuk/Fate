@@ -33,6 +33,9 @@ namespace Fate.Systems.Character
         bool InteractPressed { get; }
         bool WeaponNextPressed { get; }
         bool ReloadPressed { get; }
+        bool GrenadeHeld { get; }
+        bool GrenadePressed { get; }
+        bool GrenadeCyclePressed { get; }
 
         /// <summary>The weapon slot (1-based) whose select button went down this frame, or 0 for none.</summary>
         int WeaponSlotPressed { get; }
@@ -69,6 +72,9 @@ namespace Fate.Systems.Character
             public bool InteractPressed => false;
             public bool WeaponNextPressed => false;
             public bool ReloadPressed => false;
+            public bool GrenadeHeld => false;
+            public bool GrenadePressed => false;
+            public bool GrenadeCyclePressed => false;
             public int WeaponSlotPressed => 0;
         }
     }

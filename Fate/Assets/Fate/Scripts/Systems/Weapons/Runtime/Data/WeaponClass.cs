@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Fate.Systems.Weapons
 {
     /// <summary>
-    /// A kind of weapon that handles the same way - e.g. Long Gun (assault rifles, DMRs), SMG,
+    /// A kind of weapon that handles the same way - e.g. Rifle (assault rifles, DMRs), Shotgun, SMG, Sniper,
     /// Sidearm (pistols, revolvers). Behaviour only: every weapon of a class is held and drawn
     /// alike. Where it's shown on the body is cosmetic (<see cref="preferredMounts"/>), and what a
     /// player is allowed to carry is the game design layer's business, not this one's.

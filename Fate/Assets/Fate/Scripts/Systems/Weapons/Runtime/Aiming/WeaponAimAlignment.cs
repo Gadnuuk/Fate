@@ -5,8 +5,10 @@ namespace Fate.Systems.Weapons
 {
     /// <summary>
     /// Weapon pose layer that brings the active sight up to the eye while aiming down sights:
-    /// moves the weapon so the sight sits exactly on <see cref="eyePoint"/>, turned by the sight's
-    /// own rotation (for canted sights), easing in and out. Put it first in the
+    /// moves the weapon so the sight sits exactly on <see cref="eyePoint"/> and turns it so the
+    /// barrel points straight down the view - so the reticle sits on the screen centre, where shots
+    /// go, however the gun is held at the hip - plus the sight's own roll (canted sights), easing
+    /// in and out. Put it first in the
     /// <see cref="WeaponPoseStack"/> so sway and recoil still move the weapon while aiming.
     ///
     /// Replaces the FPS/TPS kit's TransformToTargetRig + WeaponSightPositionGetter. The kit
@@ -24,7 +26,11 @@ namespace Fate.Systems.Weapons
         [Tooltip("Optional. While the weapon is blocked by a wall, it isn't brought to the eye.")]
         [SerializeField] private WeaponCollision collision;
 
+        [Tooltip("Turn the weapon so its barrel points down the view while aiming (needed for the reticle to sit on the screen centre). Off: keep the hold pose's angle (the kit's behaviour).")]
+        [SerializeField] private bool matchViewRotation = true;
+
         private WeaponSightPoint _sight;
+        private WeaponModel _model;
         private bool _aiming;
 
         /// <summary>0 = hip, 1 = fully aligned.</summary>
@@ -35,7 +41,10 @@ namespace Fate.Systems.Weapons
         {
             _aiming = aiming && sight != null;
             if (sight != null)
+            {
                 _sight = sight;
+                _model = sight.GetComponentInParent<WeaponModel>();
+            }
         }
 
         public void ApplyPose(WeaponPoseStack stack, float deltaTime, ref Vector3 position, ref Quaternion rotation)
@@ -57,11 +66,26 @@ namespace Fate.Systems.Weapons
             Vector3 sightInNode = node.InverseTransformPoint(_sight.transform.position);
             Vector3 eye = parent != null ? parent.InverseTransformPoint(eyePoint.position) : eyePoint.position;
 
-            Quaternion aimedRotation = rotation * Quaternion.Euler(_sight.Rotation);
+            Quaternion aimedRotation = matchViewRotation && _model != null
+                ? ViewAlignedRotation(node, parent)
+                : rotation * Quaternion.Euler(_sight.Rotation);
             Vector3 aimedPosition = eye - aimedRotation * sightInNode;
 
             rotation = Quaternion.Slerp(rotation, aimedRotation, Weight);
             position = Vector3.Lerp(position, aimedPosition, Weight);
+        }
+
+        /// <summary>
+        /// The node rotation (in its parent's space) that points the weapon's barrel - the muzzle's
+        /// forward, with the model's up - along the eye's view, rolled by the sight's rotation.
+        /// </summary>
+        private Quaternion ViewAlignedRotation(Transform node, Transform parent)
+        {
+            Transform muzzle = _model.Muzzle;
+            Quaternion barrelWorld = Quaternion.LookRotation(muzzle.forward, _model.transform.up);
+            Quaternion barrelInNode = Quaternion.Inverse(node.rotation) * barrelWorld;
+            Quaternion eyeInParent = parent != null ? Quaternion.Inverse(parent.rotation) * eyePoint.rotation : eyePoint.rotation;
+            return eyeInParent * Quaternion.Euler(_sight.Rotation) * Quaternion.Inverse(barrelInNode);
         }
     }
 }

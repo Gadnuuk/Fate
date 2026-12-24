@@ -6,6 +6,7 @@ using Fate.Systems.InputActions;
 using Fate.Systems.Player;
 using Fate.Systems.PlayerConfig;
 using Fate.Systems.Settings;
+using Fate.Systems.Version;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -59,6 +60,7 @@ namespace Fate.Systems.MainMenu
         private Button _configureControllersButton;
         private Button _settingsButton;
         private Button _creditsButton;
+        private Button _backToTitleButton;
         private TextField _newProfileNameField;
 
         private bool _isFirstLogin;
@@ -89,7 +91,12 @@ namespace Fate.Systems.MainMenu
             _configureControllersButton = root.Q<Button>("configure-controllers-button");
             _settingsButton = root.Q<Button>("settings-button");
             _creditsButton = root.Q<Button>("credits-button");
+            _backToTitleButton = root.Q<Button>("back-to-title-button");
             _newProfileNameField = root.Q<TextField>("new-profile-name-field");
+
+            // Sits on screen-root, outside the three screens, so it stays visible on the title
+            // screen, login and main menu alike.
+            root.Q<Label>("version-label").text = BuildVersion.Text;
         }
 
         private void OnEnable()
@@ -105,6 +112,7 @@ namespace Fate.Systems.MainMenu
             _configureControllersButton.clicked += OnConfigureControllersClicked;
             _settingsButton.clicked += OnSettingsClicked;
             _creditsButton.clicked += () => Debug.Log("Credits - not yet implemented.");
+            _backToTitleButton.clicked += OnBackToTitleClicked;
             _configWindow.Closed += OnConfigureControllersClosed;
             _settingsWindow.Closed += OnSettingsClosed;
 
@@ -136,6 +144,7 @@ namespace Fate.Systems.MainMenu
             _playButton.clicked -= OnPlayClicked;
             _configureControllersButton.clicked -= OnConfigureControllersClicked;
             _settingsButton.clicked -= OnSettingsClicked;
+            _backToTitleButton.clicked -= OnBackToTitleClicked;
 
             if (_configWindow != null)
                 _configWindow.Closed -= OnConfigureControllersClosed;
@@ -153,6 +162,41 @@ namespace Fate.Systems.MainMenu
         {
             SetVisible(_initScreen, false);
             OpenLogin(isFirstLogin: true);
+        }
+
+        // Logs every profile out and drops their per-player controllers, then returns to the
+        // "Press to Join" screen so the session starts over from the mandatory first login.
+        private void OnBackToTitleClicked()
+        {
+            foreach (PlayerProfile profile in _profileManager.LoggedInProfiles.ToList())
+                RemovePlayer(profile, refresh: false);
+
+            ShowTitle();
+        }
+
+        private void ShowTitle()
+        {
+            _profileList.Clear();
+            SetVisible(_mainMenuScreen, false);
+            SetVisible(_loginScreen, false);
+            SetVisible(_initScreen, true);
+            _joinButton.Focus();
+        }
+
+        // Logs a single profile out and despawns its controller (if any). Removing the last player
+        // falls back to the title screen, since the main menu assumes at least one is logged in.
+        private void RemovePlayer(PlayerProfile profile, bool refresh = true)
+        {
+            PlayerControllerManager.Instance.DespawnController(profile.PlayerId);
+            _profileManager.LogOut(profile);
+
+            if (!refresh)
+                return;
+
+            if (_profileManager.LoggedInProfiles.Count == 0)
+                ShowTitle();
+            else
+                RefreshProfileList();
         }
 
         private void OnAddProfileClicked()
@@ -308,6 +352,10 @@ namespace Fate.Systems.MainMenu
                     deviceLabel.AddToClassList("profile-entry__device");
                     entry.Add(deviceLabel);
                 }
+
+                var removeButton = new Button(() => RemovePlayer(profile)) { text = "X", tooltip = "Remove player" };
+                removeButton.AddToClassList("profile-entry__remove");
+                entry.Add(removeButton);
 
                 _profileList.Add(entry);
             }

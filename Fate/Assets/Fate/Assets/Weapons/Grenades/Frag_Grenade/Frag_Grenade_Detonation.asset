@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0ee9f4e77f14032888c2a3526f3d13a, type: 3}
+  m_Name: Frag_Grenade_Detonation
+  m_EditorClassIdentifier: 
+  slot: 10
+  clips:
+  - {fileID: 8300000, guid: b0c3c79b77eece54383174296110b2c1, type: 3}
+  - {fileID: 8300000, guid: 19568b1d6dac4ed4d886084097a1e944, type: 3}
+  volume: {x: 1, y: 1}
+  pitch: {x: 0.95, y: 1.05}

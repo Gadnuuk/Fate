@@ -34,6 +34,9 @@ namespace Fate.Systems.Character
         [Tooltip("How quickly the smoothed position follows the head. Lower = steadier but floatier.")]
         [SerializeField] private float followRate = 12f;
 
+        /// <summary>The anchors (for tools such as the body profile, which positions their sources).</summary>
+        public Anchor[] Anchors => anchors;
+
         private Transform _character;
         private Vector3[] _smoothed;
         private bool _initialised;

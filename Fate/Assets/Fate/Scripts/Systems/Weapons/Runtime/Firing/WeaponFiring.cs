@@ -121,7 +121,7 @@ namespace Fate.Systems.Weapons
                 if (ready && _input.FireHeld && !_dryFireLatched)
                 {
                     _dryFireLatched = true;
-                    weapon.Model?.PlaySound(weapon.Archetype.Effects.dryFireSound);
+                    weapon.Model?.PlaySound(weapon.Archetype.Sound(WeaponSoundSlot.DryFire));
                     DryFired?.Invoke(weapon);
                 }
 
@@ -219,23 +219,29 @@ namespace Fate.Systems.Weapons
 
         private void PlayShot(CarriedWeapon weapon, ShotData shot)
         {
-            WeaponEffectSet effects = weapon.Archetype.Effects;
+            WeaponArchetype archetype = weapon.Archetype;
             WeaponModel model = weapon.Model;
             Transform muzzle = model != null ? model.Muzzle : transform;
 
-            EffectPool.Spawn(effects.muzzleFlash, muzzle.position, muzzle.rotation, effects.muzzleFlashLifetime);
+            WeaponVfx muzzleFlash = archetype.Vfx(WeaponVfxSlot.MuzzleFlash);
+            if (muzzleFlash != null)
+                muzzleFlash.Spawn(muzzle.position, muzzle.rotation);
+
+            WeaponVfx casingVfx = archetype.Vfx(WeaponVfxSlot.Casing);
+            WeaponVfx tracerVfx = archetype.Vfx(WeaponVfxSlot.Tracer);
+            WeaponVfx surfaceImpact = archetype.Vfx(WeaponVfxSlot.SurfaceImpact);
+            WeaponVfx fleshImpact = archetype.Vfx(WeaponVfxSlot.FleshImpact);
 
             if (model != null)
             {
-                if (effects.fireSound != null && model.AudioSource != null)
-                    model.AudioSource.PlayOneShot(effects.fireSound);
+                model.PlaySound(archetype.Sound(WeaponSoundSlot.Fire));
 
                 model.CycleBolt();
 
                 Transform port = model.CasingPort;
-                if (port != null)
+                if (port != null && casingVfx != null)
                 {
-                    GameObject casing = EffectPool.Spawn(effects.casing, port.position, Random.rotation, effects.casingLifetime);
+                    GameObject casing = casingVfx.Spawn(port.position, Random.rotation);
                     if (casing != null && casing.TryGetComponent(out Rigidbody body))
                         body.AddForce(port.forward * 55f + new Vector3(Random.Range(-20, 40), Random.Range(-20, 40), Random.Range(-20, 40)));
                 }
@@ -243,21 +249,21 @@ namespace Fate.Systems.Weapons
 
             for (int i = 0; i < shot.Points.Length; i++)
             {
-                if (effects.tracer != null)
+                if (tracerVfx != null)
                 {
-                    GameObject tracer = EffectPool.Spawn(effects.tracer.gameObject, muzzle.position, Quaternion.identity, effects.tracer.Duration);
-                    if (tracer != null)
-                        tracer.GetComponent<WeaponTracer>().Show(muzzle.position, shot.Points[i]);
+                    GameObject tracer = tracerVfx.Spawn(muzzle.position, Quaternion.identity);
+                    if (tracer != null && tracer.TryGetComponent(out WeaponTracer streak))
+                        streak.Show(muzzle.position, shot.Points[i]);
                 }
 
                 if (shot.Surfaces[i] == Missed)
                     continue;
 
                 bool character = shot.Surfaces[i] == HitCharacter;
-                GameObject impact = character ? effects.fleshImpact : effects.surfaceImpact;
-                float lifetime = character ? effects.fleshImpactLifetime : effects.surfaceImpactLifetime;
+                WeaponVfx impact = character ? fleshImpact : surfaceImpact;
                 Vector3 normal = shot.Normals[i];
-                EffectPool.Spawn(impact, shot.Points[i] + normal * 0.001f, Quaternion.FromToRotation(Vector3.up, normal), lifetime);
+                if (impact != null)
+                    impact.Spawn(shot.Points[i] + normal * 0.001f, Quaternion.FromToRotation(Vector3.up, normal));
             }
 
             Fired?.Invoke(weapon);
