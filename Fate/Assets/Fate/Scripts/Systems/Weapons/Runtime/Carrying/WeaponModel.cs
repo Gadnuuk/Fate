@@ -148,6 +148,9 @@ namespace Fate.Systems.Weapons
         [Tooltip("Where this gun sits relative to the character's hand point once drawn - depends on where this mesh's grip is. An archetype can override it.")]
         [SerializeField] private Vector3 inHandOffset;
 
+        [Tooltip("Turns the gun in the hand once drawn (degrees, in the hand point's parent space, about the gun's root). Hip only - aiming down sights lines the gun up from its sight.")]
+        [SerializeField] private Vector3 inHandRotation;
+
         [Tooltip("Offset from the mount point while holstered (relative to the mount), so long and short guns hang right on the same mount.")]
         [SerializeField] private Vector3 holsterPosition;
 
@@ -181,6 +184,7 @@ namespace Fate.Systems.Weapons
         public Transform Magazine => magazine;
         public Transform MeshRoot => meshRoot;
         public Vector3 InHandOffset => inHandOffset;
+        public Vector3 InHandRotation => inHandRotation;
 
         /// <summary>The holster offset on <paramref name="mount"/>, relative to its mount point.</summary>
         public void GetHolsterPose(WeaponMount mount, out Vector3 position, out Quaternion rotation)

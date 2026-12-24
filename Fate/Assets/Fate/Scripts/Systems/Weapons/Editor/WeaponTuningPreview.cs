@@ -333,13 +333,21 @@ namespace Fate.EditorTools
 
             model.gameObject.SetActive(true);
             Vector3 position = hand.position;
+            Quaternion rotation = hand.rotation;
 
-            // The weapon's in-hand offset, as the draw animation applies it, without touching the transform.
+            // The weapon's in-hand offset and rotation, as the draw animation applies them (turning
+            // the offset point), without touching the transforms.
             Transform offsetPoint = _mounts.InHandOffsetPoint;
             if (offsetPoint != null && archetype != null && hand.IsChildOf(offsetPoint) && offsetPoint.parent != null)
-                position += offsetPoint.parent.TransformVector(archetype.InHandOffset - offsetPoint.localPosition);
+            {
+                Quaternion space = offsetPoint.parent.rotation;
+                Quaternion turn = space * Quaternion.Euler(archetype.InHandRotation) * Quaternion.Inverse(space);
+                Vector3 pivot = offsetPoint.position + offsetPoint.parent.TransformVector(archetype.InHandOffset - offsetPoint.localPosition);
+                position = pivot + turn * (hand.position - offsetPoint.position);
+                rotation = turn * rotation;
+            }
 
-            model.transform.SetPositionAndRotation(position, hand.rotation);
+            model.transform.SetPositionAndRotation(position, rotation);
             if (Aiming)
                 AimDownSight(model);
         }

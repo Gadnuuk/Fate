@@ -24,10 +24,13 @@ namespace Fate.Systems.Weapons
         [Tooltip("Which of the model's optics is fitted (by name). Empty = the model's first optic, or its first sight.")]
         [SerializeField] private string optic;
 
-        [Tooltip("Use the in-hand offset below instead of the model's (only when this weapon type needs to sit differently from others sharing the mesh).")]
+        [Tooltip("Use the in-hand offset and rotation below instead of the model's (only when this weapon type needs to sit differently from others sharing the mesh).")]
         [SerializeField] private bool overrideInHandOffset;
 
         [SerializeField] private Vector3 inHandOffset;
+
+        [Tooltip("Degrees.")]
+        [SerializeField] private Vector3 inHandRotation;
 
         [SerializeField] private WeaponStats baseStats = new();
 
@@ -54,6 +57,9 @@ namespace Fate.Systems.Weapons
 
         /// <summary>Where the gun sits relative to the hand point once drawn: the model's, unless overridden here.</summary>
         public Vector3 InHandOffset => overrideInHandOffset || model == null ? inHandOffset : model.InHandOffset;
+
+        /// <summary>How the gun is turned in the hand once drawn (degrees): the model's, unless overridden here.</summary>
+        public Vector3 InHandRotation => overrideInHandOffset || model == null ? inHandRotation : model.InHandRotation;
         public WeaponStats BaseStats => baseStats;
         public WeaponAudioProfile AudioProfile => audioProfile;
         public WeaponVfxProfile VfxProfile => vfxProfile;

@@ -176,8 +176,13 @@ namespace Fate.EditorTools
                 Vector3 value = EditorGUILayout.Vector3Field(new GUIContent("In-hand offset", "Where the gun sits relative to the character's hand point once drawn."), archetype.InHandOffset);
                 if (EditorGUI.EndChangeCheck())
                     SetInHandOffset(archetype, targets, value);
-                HandleToggle(InHandHandle, canHandle, "Shown while this gun is in hand.");
+                HandleToggle(InHandHandle, canHandle, "Shown while this gun is in hand. Move tool moves it, Rotate tool turns it.");
             }
+
+            EditorGUI.BeginChangeCheck();
+            Vector3 turn = EditorGUILayout.Vector3Field(new GUIContent("In-hand rotation", "Turns the gun in the hand, about its root (degrees). Hip only - aiming lines the gun up from its sight."), archetype.InHandRotation);
+            if (EditorGUI.EndChangeCheck())
+                SetInHandPose(archetype, targets, archetype.InHandOffset, turn);
 
             var so = new SerializedObject(archetype);
             SerializedProperty overrides = so.FindProperty("overrideInHandOffset");
@@ -186,25 +191,36 @@ namespace Fate.EditorTools
             if (!EditorGUI.EndChangeCheck())
                 return;
 
-            Vector3 current = archetype.InHandOffset;
+            Vector3 current = archetype.InHandOffset, currentTurn = archetype.InHandRotation;
             overrides.boolValue = own;
             if (own)
+            {
                 so.FindProperty("inHandOffset").vector3Value = current;
+                so.FindProperty("inHandRotation").vector3Value = currentTurn;
+            }
             so.ApplyModifiedProperties();
             RefreshInHandOffsets();
         }
 
-        private void SetInHandOffset(WeaponArchetype archetype, List<WeaponModel> targets, Vector3 value)
+        private void SetInHandOffset(WeaponArchetype archetype, List<WeaponModel> targets, Vector3 value) =>
+            SetInHandPose(archetype, targets, value, archetype.InHandRotation);
+
+        private void SetInHandPose(WeaponArchetype archetype, List<WeaponModel> targets, Vector3 value, Vector3 turn)
         {
             if (archetype.OverridesInHandOffset)
             {
                 var so = new SerializedObject(archetype);
                 so.FindProperty("inHandOffset").vector3Value = value;
+                so.FindProperty("inHandRotation").vector3Value = turn;
                 so.ApplyModifiedProperties();
             }
             else
             {
-                _modelHandles.EditFields(targets, so => so.FindProperty("inHandOffset").vector3Value = value);
+                _modelHandles.EditFields(targets, so =>
+                {
+                    so.FindProperty("inHandOffset").vector3Value = value;
+                    so.FindProperty("inHandRotation").vector3Value = turn;
+                });
                 if (GUIUtility.hotControl == 0)
                     _modelHandles.FlushSaves();
             }
@@ -430,17 +446,33 @@ namespace Fate.EditorTools
                 return;
             }
 
+            // Offset and rotation live in the offset point's parent space (the switcher moves and turns the offset point by them).
+            Transform offsetPoint = mounts.InHandOffsetPoint;
+            Transform space = offsetPoint != null && offsetPoint.parent != null ? offsetPoint.parent : shown.transform;
+
+            if (Tools.current == Tool.Rotate)
+            {
+                EditorGUI.BeginChangeCheck();
+                Quaternion turned = Handles.RotationHandle(shown.transform.rotation, position);
+                Handles.Label(position + Vector3.up * HandleUtility.GetHandleSize(position) * 0.2f, "In-hand rotation");
+                if (!EditorGUI.EndChangeCheck())
+                    return;
+
+                // gun' = delta * gun, so the turn in the parent's space becomes space⁻¹ * delta * space * turn.
+                Quaternion delta = turned * Quaternion.Inverse(shown.transform.rotation);
+                Quaternion local = Quaternion.Inverse(space.rotation) * delta * space.rotation * Quaternion.Euler(_modelArchetype.InHandRotation);
+                SetInHandPose(_modelArchetype, targets, _modelArchetype.InHandOffset, local.eulerAngles);
+                return;
+            }
+
             EditorGUI.BeginChangeCheck();
             Vector3 moved = Handles.PositionHandle(position, shown.transform.rotation);
             Handles.Label(moved + Vector3.up * HandleUtility.GetHandleSize(moved) * 0.2f, "In-hand offset");
             if (!EditorGUI.EndChangeCheck())
                 return;
 
-            // The offset lives in the offset point's parent space (the switcher moves the offset point by it).
-            Transform offsetPoint = mounts.InHandOffsetPoint;
-            Transform space = offsetPoint != null && offsetPoint.parent != null ? offsetPoint.parent : shown.transform;
-            Vector3 delta = space.InverseTransformVector(moved - position);
-            SetInHandOffset(_modelArchetype, targets, _modelArchetype.InHandOffset + delta);
+            Vector3 delta2 = space.InverseTransformVector(moved - position);
+            SetInHandOffset(_modelArchetype, targets, _modelArchetype.InHandOffset + delta2);
         }
 
         private void HolsterScene(WeaponModel shown, List<WeaponModel> targets, WeaponMount mount, Transform point)

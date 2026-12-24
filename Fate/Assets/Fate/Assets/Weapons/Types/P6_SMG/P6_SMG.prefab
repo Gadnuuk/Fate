@@ -414,7 +414,8 @@ MonoBehaviour:
   boltReturnTime: 0.2
   finish: {fileID: 0}
   finishSlots: []
-  inHandOffset: {x: -0.01, y: 0.15, z: 0.25791624}
+  inHandOffset: {x: -0.01, y: 0.09, z: 0.09}
+  inHandRotation: {x: 0, y: 0, z: 0}
   holsterPosition: {x: 0, y: 0, z: 0}
   holsterRotation: {x: 0, y: 0, z: 0}
   holsterOverrides: []

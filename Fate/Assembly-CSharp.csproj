@@ -65,6 +65,7 @@
     <Compile Include="Assets\Fate\Scripts\Systems\Character\Runtime\Rig\CharacterRigRunner.cs" />
     <Compile Include="Assets\Synty\PolygonGeneric\Scripts\Generic_WaterBob.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\BodyScripts\BodyTiltInSprint.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Weapons\Runtime\Aiming\WeaponAdsDiagnostics.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Game\PlayerController.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Lobby\Runtime\ReturnToLobbyBroadcast.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\Player\move\MoveStateBase.cs" />

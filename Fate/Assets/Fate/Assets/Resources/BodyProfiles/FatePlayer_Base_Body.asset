@@ -27,8 +27,8 @@ MonoBehaviour:
     rotation: {x: -0.000010245283, y: 0, z: 0}
   - name: RightHandSlotPivot
     bone: 18
-    position: {x: -2.917095, y: -0.026345178, z: -4.5681973}
-    rotation: {x: 359.3305, y: 108.18999, z: 273.8}
+    position: {x: 14.74, y: -0.026345178, z: -14.98}
+    rotation: {x: 360.2, y: 112.7, z: 273.8}
   - name: SMGSlotObject
     bone: 54
     position: {x: -11.965015, y: -16.03054, z: 4.8413277}

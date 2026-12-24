@@ -224,12 +224,27 @@ namespace Fate.Systems.Weapons
         }
 
         private float _inHandOffsetBlend;
+        private bool _offsetBaseCaptured;
+        private Quaternion _offsetBaseRotation = Quaternion.identity;
 
-        /// <summary>Re-applies the held weapon's in-hand offset (e.g. after it was tuned).</summary>
+        /// <summary>Re-applies the held weapon's in-hand offset and rotation (e.g. after it was tuned), blended in by the draw.</summary>
         public void RefreshInHandOffset()
         {
-            if (mounts != null && mounts.InHandOffsetPoint != null)
-                mounts.InHandOffsetPoint.localPosition = Current != null && Current.Archetype != null ? Current.Archetype.InHandOffset * _inHandOffsetBlend : Vector3.zero;
+            Transform point = mounts != null ? mounts.InHandOffsetPoint : null;
+            if (point == null)
+                return;
+
+            // The point's own authored turn, kept under the weapon's.
+            if (!_offsetBaseCaptured)
+            {
+                _offsetBaseCaptured = true;
+                _offsetBaseRotation = point.localRotation;
+            }
+
+            WeaponArchetype archetype = Current != null ? Current.Archetype : null;
+            point.localPosition = archetype != null ? archetype.InHandOffset * _inHandOffsetBlend : Vector3.zero;
+            Quaternion turn = archetype != null ? Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(archetype.InHandRotation), _inHandOffsetBlend) : Quaternion.identity;
+            point.localRotation = turn * _offsetBaseRotation;
         }
 
         internal void SetChannel(WeaponSwitchChannel channel, float value)

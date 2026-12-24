@@ -43,6 +43,9 @@ namespace Fate.Systems.Weapons
         /// <summary>0 = hip, 1 = fully aligned.</summary>
         public float Weight { get; private set; }
 
+        /// <summary>Where the sight is brought to.</summary>
+        public Transform EyePoint => eyePoint;
+
         private void Awake()
         {
             if (lean == null)

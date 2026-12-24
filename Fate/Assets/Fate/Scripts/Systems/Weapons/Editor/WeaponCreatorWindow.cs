@@ -1175,7 +1175,7 @@ namespace Fate.EditorTools
         {
             EditorGUILayout.LabelField("Easiest to tune visually in the Character Creator (Weapon Preview → Model tuning).", EditorStyles.wordWrappedMiniLabel);
             var so = new SerializedObject(model);
-            string[] fields = { "inHandOffset", "holsterPosition", "holsterRotation", "holsterOverrides" };
+            string[] fields = { "inHandOffset", "inHandRotation", "holsterPosition", "holsterRotation", "holsterOverrides" };
             foreach (string field in fields)
                 EditorGUILayout.PropertyField(so.FindProperty(field), true);
             if (!so.ApplyModifiedProperties())
@@ -1299,7 +1299,7 @@ namespace Fate.EditorTools
                 if (templateModel != null)
                 {
                     var template = new SerializedObject(templateModel);
-                    foreach (string field in new[] { "inHandOffset", "holsterPosition", "holsterRotation" })
+                    foreach (string field in new[] { "inHandOffset", "inHandRotation", "holsterPosition", "holsterRotation" })
                         so.FindProperty(field).vector3Value = template.FindProperty(field).vector3Value;
                 }
 

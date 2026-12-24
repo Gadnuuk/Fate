@@ -315,7 +315,8 @@ MonoBehaviour:
   - renderer: {fileID: 1172602467148092664}
     materialSlot: 0
     finishMaterial: 1
-  inHandOffset: {x: -0.05, y: 0.08, z: 0.2}
+  inHandOffset: {x: -0.05, y: -0.12, z: 0}
+  inHandRotation: {x: 0, y: 0, z: 0}
   holsterPosition: {x: 0, y: 0, z: 0}
   holsterRotation: {x: 0, y: 0, z: 0}
   holsterOverrides: []

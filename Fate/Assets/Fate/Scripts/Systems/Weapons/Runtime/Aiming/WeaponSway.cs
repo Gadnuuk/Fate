@@ -19,6 +19,9 @@ namespace Fate.Systems.Weapons
         private ICharacterInput _input;
         private Quaternion _sway = Quaternion.identity;
 
+        /// <summary>Current sway angle in degrees (for diagnostics).</summary>
+        public float SwayDegrees => Quaternion.Angle(Quaternion.identity, _sway);
+
         private void Awake()
         {
             _input = CharacterInputSource.Find(this);
