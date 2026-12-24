@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Fate.Systems.Weapons.GrenadeCatalog
   grenades:
   - {fileID: 11400000, guid: a5876dc2fbfdcea4e95f05d25eac4458, type: 2}
+  - {fileID: 11400000, guid: 028027ab60bab684fa1a964d860ccb4c, type: 2}

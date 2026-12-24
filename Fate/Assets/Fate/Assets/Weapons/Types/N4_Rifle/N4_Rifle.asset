@@ -17,10 +17,12 @@ MonoBehaviour:
   weaponClass: {fileID: 11400000, guid: 31f723c69baa9fb4e9c1171fd854bf47, type: 2}
   model: {fileID: 5766868892123024863, guid: 7f28e379ab186d1489591d26ba7cc503, type: 3}
   optic: Collimator
+  overrideInHandOffset: 0
+  inHandOffset: {x: 0, y: 0, z: 0}
   baseStats:
     damage: 40
     impactForce: 1000
-    fireMode: 1
+    fireMode: 0
     fireInterval: 0.07
     burstCount: 3
     pellets: 1

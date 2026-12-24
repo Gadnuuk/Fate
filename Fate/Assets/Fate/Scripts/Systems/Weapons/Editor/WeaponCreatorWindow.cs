@@ -50,6 +50,7 @@ namespace Fate.EditorTools
         [SerializeField] private WeaponVfxProfile vfxProfile;
         [SerializeField] private bool fromCopy;
         [SerializeField] private GameObject copySource;
+        [SerializeField] private List<WeaponArchetype> copyTypes = new(); // the source's weapon types ticked for copying
 
         [SerializeField] private GameObject editTarget;
         [SerializeField] private GameObject replacementMesh;
@@ -62,6 +63,12 @@ namespace Fate.EditorTools
         private static readonly string[] EditSectionNames = { "Mesh", "Finish", "Weapon Type", "Audio", "VFX", "Sockets", "Optics", "On a Character", "Other" };
 
         [SerializeField] private EditSection editSection;
+        [SerializeField] private bool vfxPreviewOn;
+        [SerializeField] private int vfxShown = VfxPreview.Bits(WeaponVfxSlot.MuzzleFlash, WeaponVfxSlot.Casing, WeaponVfxSlot.Tracer);
+        [SerializeField] private int vfxArchetype;
+
+        private readonly VfxPreview _vfx = new();
+        private WeaponArchetype _vfxShownArchetype; // the weapon type the VFX tab previews, kept for the Scene GUI
 
         // The Optics tab edits the optic and sight sockets, so the Sockets dropdown leaves them out.
         private readonly WeaponModelHandles _handles = new() { CanCreate = true, IncludeOptics = false };
@@ -115,6 +122,7 @@ namespace Fate.EditorTools
             PrefabStage.prefabStageClosing -= HandleStageChanged;
             _handles.Picked -= HandleSocketPicked;
             _handles.FlushSaves();
+            _vfx.Clear();
         }
 
         // Live guns change during Play mode; keep the readouts current.
@@ -134,7 +142,9 @@ namespace Fate.EditorTools
         /// <summary>A socket was picked (dropdown or Scene view dot): show the Sockets tab, like the Character Creator.</summary>
         private void HandleSocketPicked()
         {
-            if (_handles.Selected != null)
+            // The VFX tab shows the muzzle and casing port sockets itself: stay there.
+            bool vfxSocket = editSection == EditSection.Vfx && _handles.Selected is "muzzle" or "casingPort";
+            if (_handles.Selected != null && !vfxSocket)
             {
                 editSection = WeaponModelHandles.IsOpticSocket(_handles.Selected) ? EditSection.Optics : EditSection.Sockets;
                 GUIUtility.keyboardControl = 0;
@@ -321,13 +331,30 @@ namespace Fate.EditorTools
                 SetCopySource(picked == 0 ? null : _modelPrefabs[picked - 1]);
 
             WeaponModel source = copySource != null ? copySource.GetComponent<WeaponModel>() : null;
-            List<WeaponArchetype> sourceTypes = source != null ? Users(source) : new List<WeaponArchetype>();
+            List<WeaponArchetype> allTypes = source != null ? Users(source) : new List<WeaponArchetype>();
+            copyTypes.RemoveAll(t => t == null || !allTypes.Contains(t));
             if (source != null)
             {
-                EditorGUILayout.LabelField(sourceTypes.Count == 0
-                    ? "It has no weapon type - only the prefab is copied."
-                    : $"Weapon types copied: {string.Join(", ", sourceTypes.Select(a => a.name))}", EditorStyles.wordWrappedMiniLabel);
+                if (allTypes.Count == 0)
+                    EditorGUILayout.LabelField("It has no weapon type - only the prefab is copied.", EditorStyles.wordWrappedMiniLabel);
+                else
+                {
+                    if (allTypes.Count > 1)
+                        EditorGUILayout.HelpBox($"{source.name} is used by {allTypes.Count} weapon types. Tick only the ones the new gun should get a copy of.", MessageType.Info);
+                    EditorGUILayout.LabelField("Weapon types to copy", EditorStyles.miniBoldLabel);
+                    foreach (WeaponArchetype type in allTypes)
+                    {
+                        bool on = copyTypes.Contains(type);
+                        string label = type.Class != null ? $"{type.name}  ({type.DisplayName}, {type.Class.DisplayName})" : $"{type.name}  ({type.DisplayName})";
+                        if (EditorGUILayout.ToggleLeft(label, on) != on)
+                        {
+                            if (on) copyTypes.Remove(type);
+                            else copyTypes.Add(type);
+                        }
+                    }
+                }
             }
+            List<WeaponArchetype> sourceTypes = allTypes.Where(copyTypes.Contains).ToList();
 
             using (new EditorGUI.DisabledScope(source != null && sourceTypes.Count == 0))
             {
@@ -353,18 +380,33 @@ namespace Fate.EditorTools
         private void SetCopySource(GameObject source)
         {
             copySource = source;
+            copyTypes.Clear();
             WeaponModel model = source != null ? source.GetComponent<WeaponModel>() : null;
-            WeaponArchetype first = model != null ? Users(model).FirstOrDefault() : null;
-            if (first != null)
-                weaponClass = first.Class;
+            List<WeaponArchetype> users = model != null ? Users(model) : new List<WeaponArchetype>();
+            // Default to the gun's own type (same name as the prefab), else the first; never all of them.
+            WeaponArchetype main = users.FirstOrDefault(a => a.name == source.name) ?? users.FirstOrDefault();
+            if (main != null)
+            {
+                copyTypes.Add(main);
+                weaponClass = main.Class;
+            }
         }
 
         private string NameProblem(string folder)
         {
             if (string.IsNullOrWhiteSpace(newName) || newName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
                 return "Give it a name that works as a file name.";
+            if (newName.Contains(' '))
+                return "Use underscores instead of spaces (Sniper_Rifle shows in game as \"Sniper Rifle\").";
             if (AssetDatabase.LoadAssetAtPath<Object>($"{folder}/{newName}.prefab") != null)
                 return "A weapon with this name already exists.";
+            if (AssetDatabase.IsValidFolder(folder))
+                return $"The folder {folder} already exists - pick another name or clear it out first.";
+            string clash = AssetDatabase.FindAssets($"{newName} t:WeaponArchetype")
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .FirstOrDefault(p => Path.GetFileNameWithoutExtension(p) == newName);
+            if (clash != null)
+                return $"A weapon type named {newName} already exists ({clash}).";
             return null;
         }
 
@@ -407,7 +449,7 @@ namespace Fate.EditorTools
                 case EditSection.Finish: DrawFinish(asset, model); break;
                 case EditSection.WeaponType: DrawWeaponTypes(asset, model); break;
                 case EditSection.Audio: DrawEffectsTab(asset, DrawAudio, "sounds"); break;
-                case EditSection.Vfx: DrawEffectsTab(asset, DrawVfx, "effects"); break;
+                case EditSection.Vfx: DrawVfxTab(asset, model, open); break;
                 case EditSection.Sockets: DrawPoints(asset, model, open); break;
                 case EditSection.Optics: DrawOptics(asset, model, open); break;
                 case EditSection.OnCharacter: DrawOnCharacter(asset, model); break;
@@ -864,6 +906,87 @@ namespace Fate.EditorTools
                 slot => archetype.EffectOverrides.Get(slot), (slot, vfx) => archetype.EffectOverrides.Set(slot, vfx),
                 archetype.EffectOverrides.ClearVfx, new string[0], "effect");
 
+        /// <summary>The VFX tab: the weapon type's effects, then a Scene preview of them on the open gun with the sockets they spawn at.</summary>
+        private void DrawVfxTab(WeaponModel asset, WeaponModel model, bool open)
+        {
+            DrawEffectsTab(asset, DrawVfx, "effects");
+            List<WeaponArchetype> users = Users(asset);
+            if (users.Count == 0)
+            {
+                _vfxShownArchetype = null;
+                return;
+            }
+
+            if (users.Count > 1)
+                vfxArchetype = EditorGUILayout.Popup(new GUIContent("Preview", "Which weapon type's effects to preview."), Mathf.Clamp(vfxArchetype, 0, users.Count - 1), users.Select(u => u.DisplayName).ToArray());
+            WeaponArchetype archetype = _vfxShownArchetype = users[Mathf.Clamp(vfxArchetype, 0, users.Count - 1)];
+
+            string note = open ? null : "Open the gun's prefab to preview its effects (in Play mode, fire it instead).";
+            if (VfxPreview.DrawControls(ref vfxPreviewOn, ref vfxShown, WeaponVfxProfile.Slots, archetype.Vfx, GunSpawnsAt, note, _vfx))
+                SceneView.RepaintAll();
+
+            if (!open)
+                return;
+            EditorGUILayout.LabelField("Placement", EditorStyles.boldLabel);
+            _handles.DrawPoint(model, new[] { model }, "muzzle", "Muzzle (flash, tracer)");
+            _handles.DrawPoint(model, new[] { model }, "casingPort", "Casing port (casing; it's thrown along blue +Z)");
+            if (model.CasingPort == null || model.Muzzle == model.transform)
+                EditorGUILayout.LabelField("Missing sockets can be made in the Sockets tab.", EditorStyles.wordWrappedMiniLabel);
+        }
+
+        /// <summary>The weapon type whose effects the preview plays on <paramref name="asset"/> (the VFX tab's pick).</summary>
+        private WeaponArchetype PreviewedArchetype(WeaponModel asset)
+        {
+            if (asset == null)
+                return null;
+            if (_vfxShownArchetype != null && _vfxShownArchetype.Model == asset)
+                return _vfxShownArchetype;
+            List<WeaponArchetype> users = Users(asset);
+            return users.Count == 0 ? null : _vfxShownArchetype = users[Mathf.Clamp(vfxArchetype, 0, users.Count - 1)];
+        }
+
+        internal static string GunSpawnsAt(WeaponVfxSlot slot) => slot switch
+        {
+            WeaponVfxSlot.MuzzleFlash => "Spawns on the Muzzle socket, facing along it.",
+            WeaponVfxSlot.Tracer => "Flies from the Muzzle socket to where the shot lands (shown slowed down, straight ahead).",
+            WeaponVfxSlot.Casing => "Spawns at the Casing port socket and is thrown along its blue +Z (shown still).",
+            WeaponVfxSlot.SurfaceImpact => "Spawns where a shot hits a surface, facing out of it (shown on a pretend wall in front of the muzzle).",
+            WeaponVfxSlot.FleshImpact => "Spawns where a shot hits a character (shown on a pretend wall in front of the muzzle).",
+            _ => "",
+        };
+
+        /// <summary>Shows the ticked effects of <paramref name="archetype"/> on <paramref name="model"/> (or nothing when <paramref name="on"/> is off).</summary>
+        internal static void SyncGunVfx(VfxPreview preview, bool on, int shown, WeaponArchetype archetype, WeaponModel model)
+        {
+            if (!on || archetype == null || model == null)
+            {
+                preview.Clear();
+                return;
+            }
+
+            var keep = new List<string>();
+            foreach (WeaponVfxSlot slot in WeaponVfxProfile.Slots)
+            {
+                WeaponVfx vfx = archetype.Vfx(slot);
+                if (vfx == null || !VfxPreview.IsShown(shown, slot))
+                    continue;
+                string key = slot.ToString();
+                keep.Add(key);
+                WeaponVfxSlot at = slot;
+                preview.Set(key, vfx, VfxPreview.SlotName(slot), (out Pose pose, out UnityEngine.SceneManagement.Scene scene) =>
+                {
+                    scene = model != null ? model.gameObject.scene : default;
+                    return VfxPreview.WeaponSpot(model, at, out pose);
+                });
+            }
+
+            preview.Keep(keep);
+            if (VfxPreview.IsShown(shown, WeaponVfxSlot.SurfaceImpact) && archetype.Vfx(WeaponVfxSlot.SurfaceImpact) != null
+                || VfxPreview.IsShown(shown, WeaponVfxSlot.FleshImpact) && archetype.Vfx(WeaponVfxSlot.FleshImpact) != null)
+                VfxPreview.DrawImpactWall(model);
+            preview.DrawLabels();
+        }
+
         // --- Points, optics, placement, other -----------------------------------------------------
 
         private void DrawPoints(WeaponModel asset, WeaponModel model, bool open)
@@ -1319,6 +1442,11 @@ namespace Fate.EditorTools
             WeaponModel model = StageModel();
             if (model != null)
                 _handles.SceneGUI(model, new[] { model });
+
+            // Once on, the VFX preview keeps playing on the open gun whichever Edit sub tab is shown.
+            bool previewing = tab == Tab.Edit && model != null && editTarget != null &&
+                              AssetDatabase.GetAssetPath(editTarget) == PrefabStageUtility.GetCurrentPrefabStage()?.assetPath;
+            SyncGunVfx(_vfx, previewing && vfxPreviewOn, vfxShown, previewing ? PreviewedArchetype(editTarget.GetComponent<WeaponModel>()) : null, model);
         }
     }
 }

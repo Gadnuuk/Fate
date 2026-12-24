@@ -64,9 +64,11 @@
     <Compile Include="Assets\Fate\Scripts\Systems\UIStyle\Editor\UIPaletteGenerator.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Weapons\Editor\WeaponCreatorWindow.cs" />
     <Compile Include="Assets\Fate\Scripts\Editor\FateBrowserGUI.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Character\Editor\CharacterCreatorWindow.Vfx.cs" />
     <Compile Include="Assets\Fate\Scripts\Editor\BuildVersionGenerator.cs" />
     <Compile Include="Assets\Fate\Scripts\Editor\FateContentBrowserWindow.cs" />
     <Compile Include="Assets\Synty\PolygonGeneric\Shaders\InterfaceOverrides\Editor\PolygonTransparencyShaderGUI.cs" />
+    <Compile Include="Assets\Fate\Scripts\Systems\Weapons\Editor\VfxPreview.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Character\Editor\CharacterCreatorWindow.cs" />
     <Compile Include="Assets\Fate\Scripts\Systems\Weapons\Editor\WeaponCatalogEditors.cs" />
     <Compile Include="Assets\Online_FPS_TPS_KIT\Scripts\EventsSystem\Editor\EventsTimelineModel.cs" />

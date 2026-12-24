@@ -56,6 +56,11 @@ namespace Fate.EditorTools
 
         [SerializeField] private EditSection editSection;
         [SerializeField] private bool showRadius = true;
+        [SerializeField] private bool vfxPreviewOn;
+        [SerializeField] private int vfxShown = VfxPreview.Bits(WeaponVfxSlot.GrenadeTrail);
+        [SerializeField] private bool trailHandle;
+
+        private readonly VfxPreview _vfx = new();
         [SerializeField] private float testSpeedScale = 1f;
 
         // Pawn
@@ -92,6 +97,14 @@ namespace Fate.EditorTools
             SceneView.duringSceneGui -= OnSceneGUI;
             PrefabStage.prefabStageOpened -= HandleStageChanged;
             PrefabStage.prefabStageClosing -= HandleStageChanged;
+            _vfx.Clear();
+        }
+
+        /// <summary>The open prefab's projectile, when it's <paramref name="archetype"/>'s (the radius and VFX previews only show on it).</summary>
+        private static GrenadeProjectile OpenProjectile(GrenadeArchetype archetype)
+        {
+            PrefabStage stage = OpenStageOf(archetype);
+            return stage != null ? stage.prefabContentsRoot.GetComponent<GrenadeProjectile>() : null;
         }
 
         private void Forget() => _archetypes = null;
@@ -452,6 +465,15 @@ namespace Fate.EditorTools
             DrawIdentity(so);
             so.ApplyModifiedProperties();
 
+            // Shown on every sub tab, so its toggle sits above them.
+            bool radius = EditorGUILayout.ToggleLeft(new GUIContent("Show blast radius in the Scene view",
+                "A sphere the size of the blast, with damage rings from the falloff curve, drawn on this grenade's open prefab - on every sub tab."), showRadius);
+            if (radius != showRadius)
+            {
+                showRadius = radius;
+                SceneView.RepaintAll();
+            }
+
             EditorGUILayout.Space(4f);
             editSection = (EditSection)EditorTabs.Sub((int)editSection, EditSectionNames);
             switch (editSection)
@@ -496,13 +518,6 @@ namespace Fate.EditorTools
         private void DrawStats(SerializedObject so)
         {
             EditorGUILayout.LabelField("How many a character carries and the cooldown between throws are set per character (Character Creator → Inventory).", EditorStyles.wordWrappedMiniLabel);
-            bool radius = EditorGUILayout.ToggleLeft(new GUIContent("Show blast radius in the Scene view",
-                "A sphere the size of the blast, with damage rings from the falloff curve. Drawn on the open grenade prefab, else the selected object, else the middle of the Scene view."), showRadius);
-            if (radius != showRadius)
-            {
-                showRadius = radius;
-                SceneView.RepaintAll();
-            }
             {
                 SerializedProperty stats = so.FindProperty("stats");
                 var trigger = (GrenadeTrigger)stats.FindPropertyRelative("trigger").enumValueIndex;
@@ -629,15 +644,139 @@ namespace Fate.EditorTools
 
         }
 
-        private static void DrawVfx(GrenadeArchetype archetype)
+        private void DrawVfx(GrenadeArchetype archetype)
         {
+            ProfileSectionGUI.Draw<GrenadeVfxProfile, WeaponVfxSlot, WeaponVfx>("VFX", archetype, "vfxProfile", "GrenadeVfx_",
+                GrenadeVfxProfile.Slots, vfx => vfx.Slot,
+                (profile, slot) => profile.Get(slot), (profile, slot, vfx) => profile.Set(slot, vfx),
+                slot => archetype.EffectOverrides.Get(slot), (slot, vfx) => archetype.EffectOverrides.Set(slot, vfx),
+                archetype.EffectOverrides.ClearVfx, new[] { "cameraShake", "shakeRange" }, "effect");
+
+            GrenadeProjectile projectile = OpenProjectile(archetype);
+            string note = projectile == null ? "Open the grenade's prefab to preview its effects (in Play mode, throw it instead)." : null;
+            if (VfxPreview.DrawControls(ref vfxPreviewOn, ref vfxShown, GrenadeVfxProfile.Slots, archetype.Vfx, SpawnsAt, note, _vfx))
+                SceneView.RepaintAll();
+            if (projectile != null)
+                DrawTrailPoint(projectile);
+        }
+
+        private static string SpawnsAt(WeaponVfxSlot slot) => slot switch
+        {
+            WeaponVfxSlot.GrenadeTrail => "Rides the projectile on its Trail point (the root when it has none).",
+            WeaponVfxSlot.GrenadeBlast => "Spawns where it goes off, facing up out of the surface (shown at the prefab's root, as if on flat ground).",
+            WeaponVfxSlot.GrenadeScorch => "Laid on the ground under the blast, at a random turn (shown flat at the root).",
+            WeaponVfxSlot.GrenadeLingering => "Left where it went off for its lifetime (shown at the root).",
+            _ => "",
+        };
+
+        /// <summary>The trail's placement: the projectile's Trail point, with a Scene handle.</summary>
+        private void DrawTrailPoint(GrenadeProjectile projectile)
+        {
+            Transform point = VfxPreview.TrailPoint(projectile);
+            using (new EditorGUILayout.HorizontalScope())
             {
-                ProfileSectionGUI.Draw<GrenadeVfxProfile, WeaponVfxSlot, WeaponVfx>("VFX", archetype, "vfxProfile", "GrenadeVfx_",
-                    GrenadeVfxProfile.Slots, vfx => vfx.Slot,
-                    (profile, slot) => profile.Get(slot), (profile, slot, vfx) => profile.Set(slot, vfx),
-                    slot => archetype.EffectOverrides.Get(slot), (slot, vfx) => archetype.EffectOverrides.Set(slot, vfx),
-                    archetype.EffectOverrides.ClearVfx, new[] { "cameraShake", "shakeRange" }, "effect");
+                EditorGUILayout.LabelField(new GUIContent("Trail point", "Where the trail rides on the projectile. Saved with the open prefab."), EditorStyles.boldLabel);
+                if (point == null)
+                {
+                    if (GUILayout.Button(new GUIContent("Create", "Add a Trail point child at the root and use it."), EditorStyles.miniButton, GUILayout.Width(60f)))
+                    {
+                        var go = new GameObject("TrailPoint");
+                        Undo.RegisterCreatedObjectUndo(go, "Create trail point");
+                        go.transform.SetParent(projectile.transform, false);
+                        var so = new SerializedObject(projectile);
+                        so.FindProperty("trailPoint").objectReferenceValue = go.transform;
+                        so.ApplyModifiedProperties();
+                        trailHandle = true;
+                        SceneView.RepaintAll();
+                    }
+                }
+                else
+                {
+                    bool on = GUILayout.Toggle(trailHandle, new GUIContent("Handle", "Drag it in the Scene view (Move or Rotate tool)."), EditorStyles.miniButtonLeft, GUILayout.Width(60f));
+                    if (on != trailHandle)
+                    {
+                        trailHandle = on;
+                        SceneView.RepaintAll();
+                    }
+
+                    if (GUILayout.Button("Select", EditorStyles.miniButtonRight, GUILayout.Width(60f)))
+                        Selection.activeTransform = point;
+                }
             }
+
+            if (point == null)
+            {
+                EditorGUILayout.LabelField("None - the trail rides on the root.", EditorStyles.miniLabel);
+                return;
+            }
+
+            EditorGUI.BeginChangeCheck();
+            Vector3 position = EditorGUILayout.Vector3Field("Position", point.localPosition);
+            Vector3 rotation = EditorGUILayout.Vector3Field("Rotation", point.localEulerAngles);
+            if (EditorGUI.EndChangeCheck())
+            {
+                Undo.RecordObject(point, "Move trail point");
+                point.localPosition = position;
+                point.localEulerAngles = rotation;
+            }
+        }
+
+        private void TrailPointScene(GrenadeProjectile projectile)
+        {
+            Transform point = VfxPreview.TrailPoint(projectile);
+            if (point == null)
+                return;
+
+            Handles.Label(point.position, "  Trail point", EditorStyles.miniBoldLabel);
+            Quaternion rotation = Tools.pivotRotation == PivotRotation.Local ? point.rotation : Quaternion.identity;
+            EditorGUI.BeginChangeCheck();
+            if (Tools.current == Tool.Rotate)
+            {
+                Quaternion turned = Handles.RotationHandle(point.rotation, point.position);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    Undo.RecordObject(point, "Rotate trail point");
+                    point.rotation = turned;
+                }
+            }
+            else
+            {
+                Vector3 moved = Handles.PositionHandle(point.position, rotation);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    Undo.RecordObject(point, "Move trail point");
+                    point.position = moved;
+                }
+            }
+        }
+
+        /// <summary>Plays the ticked effects on the open projectile (or nothing when the VFX tab isn't showing it).</summary>
+        private void SyncVfx(GrenadeProjectile projectile)
+        {
+            if (!vfxPreviewOn || projectile == null)
+            {
+                _vfx.Clear();
+                return;
+            }
+
+            var keep = new List<string>();
+            foreach (WeaponVfxSlot slot in GrenadeVfxProfile.Slots)
+            {
+                WeaponVfx vfx = editing.Vfx(slot);
+                if (vfx == null || !VfxPreview.IsShown(vfxShown, slot))
+                    continue;
+                string key = slot.ToString();
+                keep.Add(key);
+                WeaponVfxSlot at = slot;
+                _vfx.Set(key, vfx, VfxPreview.SlotName(slot), (out Pose pose, out UnityEngine.SceneManagement.Scene scene) =>
+                {
+                    scene = projectile != null ? projectile.gameObject.scene : default;
+                    return VfxPreview.GrenadeSpot(projectile, at, out pose);
+                });
+            }
+
+            _vfx.Keep(keep);
+            _vfx.DrawLabels();
         }
 
         // --- Test ---------------------------------------------------------------------------------
@@ -694,8 +833,13 @@ namespace Fate.EditorTools
 
         private void OnSceneGUI(SceneView view)
         {
-            if (tab == Tab.Edit && editSection == EditSection.Stats && showRadius && editing != null)
-                DrawRadiusPreview(view, editing.Stats);
+            // Both previews only show on this grenade's open prefab, never on whatever is selected.
+            GrenadeProjectile open = tab == Tab.Edit && editing != null ? OpenProjectile(editing) : null;
+            if (open != null && showRadius) // on every Edit sub tab
+                DrawRadiusPreview(open.transform.position, editing.Stats);
+            if (open != null && editSection == EditSection.Vfx && trailHandle)
+                TrailPointScene(open);
+            SyncVfx(open); // once on, it keeps playing on every sub tab
 
             // Show the last test blast's radius for a few seconds.
             double age = EditorApplication.timeSinceStartup - _lastBlastTime;
@@ -723,9 +867,8 @@ namespace Fate.EditorTools
         /// 75 / 50 / 25 % (labelled with the damage there), so radius and falloff can be judged
         /// against the level's scale.
         /// </summary>
-        private static void DrawRadiusPreview(SceneView view, GrenadeStats stats)
+        private static void DrawRadiusPreview(Vector3 centre, GrenadeStats stats)
         {
-            Vector3 centre = RadiusPreviewCentre(view);
             float radius = stats.radius;
             Color colour = stats.payload switch
             {
@@ -769,17 +912,6 @@ namespace Fate.EditorTools
             }
 
             Handles.color = previous;
-        }
-
-        /// <summary>The open grenade prefab, else the selected object, else what the Scene view looks at.</summary>
-        private static Vector3 RadiusPreviewCentre(SceneView view)
-        {
-            PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
-            if (stage != null && stage.prefabContentsRoot.GetComponent<GrenadeProjectile>() != null)
-                return stage.prefabContentsRoot.transform.position;
-            if (Selection.activeTransform != null)
-                return Selection.activeTransform.position;
-            return view.pivot;
         }
 
         /// <summary>The first distance (0-1 of the radius) where the falloff curve drops to <paramref name="share"/>.</summary>

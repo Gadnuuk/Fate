@@ -15,28 +15,30 @@ MonoBehaviour:
   id: 
   displayName: Sniper Rifle
   weaponClass: {fileID: 11400000, guid: e8901e9c774846058ffed686ca26ca69, type: 2}
-  model: {fileID: 5766868892123024863, guid: 7f28e379ab186d1489591d26ba7cc503, type: 3}
-  optic: Scope
+  model: {fileID: 5766868892123024863, guid: 3bb3e614d9f574241b8b786a6f70b1ed, type: 3}
+  optic: Collimator
+  overrideInHandOffset: 0
+  inHandOffset: {x: 0, y: 0, z: 0}
   baseStats:
-    damage: 120
+    damage: 40
     impactForce: 1000
     fireMode: 0
-    fireInterval: 1.2
+    fireInterval: 0.07
     burstCount: 3
     pellets: 1
-    spread: 4
-    aimedSpreadMultiplier: 0
+    spread: 0
+    aimedSpreadMultiplier: 0.5
     range: 1000
-    magazineSize: 5
+    magazineSize: 30
     ammoPerShot: 1
     loadOneAtATime: 0
-    reloadTime: 3
-    tacticalReloadTime: 2.5
+    reloadTime: 2.2
+    tacticalReloadTime: 1.8
     reloadCommitPoint: 0.75
     roundLoadTime: 0.5
-    switchSpeed: 3.5
+    switchSpeed: 4.3
     recoil:
-      force: 3
+      force: 1
       camera:
       - canBeNegative: 0
         randomValue: 0

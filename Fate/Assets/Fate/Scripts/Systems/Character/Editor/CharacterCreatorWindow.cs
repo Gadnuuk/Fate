@@ -141,6 +141,7 @@ namespace Fate.EditorTools
                 showSockets = showHands = showCollider = showWeapon = true;
                 previewOn = false;
                 previewAds = false;
+                vfxPreviewOn = false;
                 showModelTuning = showHandlingTuning = false;
             }
 
@@ -174,6 +175,7 @@ namespace Fate.EditorTools
             EditorApplication.projectChanged -= ForgetPawnPrefabs;
             _modelHandles.Picked -= HandleModelPointPicked;
             _modelHandles.FlushSaves();
+            _vfx.Clear();
             _preview.Stop();
         }
 
@@ -686,6 +688,8 @@ namespace Fate.EditorTools
             if (showModelTuning)
                 DrawWeaponModel(archetype, carrier, switcher);
 
+            DrawVfxPreview(archetype, carrier, switcher);
+
             showHandlingTuning = EditorGUILayout.Foldout(showHandlingTuning, new GUIContent("Handling tuning", "Reload, swap, recoil and firing. Changes the weapon type's asset."), true, EditorStyles.foldoutHeader);
             if (!showHandlingTuning)
                 return;
@@ -971,7 +975,10 @@ namespace Fate.EditorTools
         private void OnSceneGUI(SceneView view)
         {
             if (_applier == null || _applier.Profile == null || _pawn == null)
+            {
+                _vfx.Clear();
                 return;
+            }
 
             HandleFocusKey(view);
 
@@ -993,6 +1000,7 @@ namespace Fate.EditorTools
 
             if (showWeapon)
                 WeaponModelScene();
+            VfxScene();
         }
 
         /// <summary>A clickable dot on every tunable thing; clicking one makes it the active handle.</summary>

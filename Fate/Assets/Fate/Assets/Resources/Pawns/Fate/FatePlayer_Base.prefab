@@ -1724,8 +1724,8 @@ MonoBehaviour:
   hand: 18
   target: {fileID: 0}
   elbowHint: {fileID: 0}
-  positionOffset: {x: 0.081439845, y: 0.023116343, z: -0.09841454}
-  rotationOffset: {x: 75.07852, y: 60.52799, z: 194.8868}
+  positionOffset: {x: 0.086703755, y: -0.028317045, z: 0.06592412}
+  rotationOffset: {x: 75.07925, y: 60.52803, z: 194.88676}
   weight: 0
   positionWeight: 1
   rotationWeight: 1
@@ -2361,7 +2361,7 @@ MonoBehaviour:
   hand: 17
   target: {fileID: 0}
   elbowHint: {fileID: 0}
-  positionOffset: {x: -0.08048289, y: -0.01025099, z: 0.08463275}
+  positionOffset: {x: -0.05256034, y: -0.010551565, z: 0.014440256}
   rotationOffset: {x: 338.9, y: 346.3, z: 170.82364}
   weight: 1
   positionWeight: 1
@@ -6141,7 +6141,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7044307090783cc4b8744bbb0f7089cb, type: 2}
   - {fileID: 11400000, guid: 306596e8cfad96249812b1baa4875311, type: 2}
   - {fileID: 11400000, guid: 59983fdf3b9665a408ed9c8a8bbf4268, type: 2}
-  - {fileID: 11400000, guid: 277018d078fa483e8538d54f7d120f4a, type: 2}
+  - {fileID: 11400000, guid: 0004d6db52077eb4ba36e65f12643878, type: 2}
+  - {fileID: 11400000, guid: abb5783a33067b645a8c8299811b9d62, type: 2}
 --- !u!114 &8299516208120086889
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6315,11 +6316,11 @@ MonoBehaviour:
   loweredRotation: {x: 35, y: -20, z: 0}
   lowerRate: 12
   lowerHoldAfterThrow: 0.3
-  maxGrenades: 4
+  maxGrenades: 10
   throwCooldown: 0.8
   startingGrenades:
-  - archetype: {fileID: 11400000, guid: a5876dc2fbfdcea4e95f05d25eac4458, type: 2}
-    count: 2
+  - archetype: {fileID: 11400000, guid: 028027ab60bab684fa1a964d860ccb4c, type: 2}
+    count: 10
 --- !u!114 &116863156200968292
 MonoBehaviour:
   m_ObjectHideFlags: 0
