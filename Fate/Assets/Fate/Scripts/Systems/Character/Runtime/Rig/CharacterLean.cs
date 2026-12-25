@@ -56,6 +56,13 @@ namespace Fate.Systems.Character
         private float _previousInputSign;
         private float _networkTarget;
 
+        // Probe origin/direction captured before the lean is applied, in the character's space.
+        // Probing from the leaned head made a feedback loop near walls: lean -> head closer ->
+        // less clearance -> less lean -> more clearance -> ... which shook the body and the aimed gun.
+        private Vector3 _probeLocalPosition;
+        private Vector3 _probeLocalSide;
+        private bool _hasProbePose;
+
         /// <summary>The lean being eased toward, -1 (left) .. 1 (right), already shortened by walls.</summary>
         public float Target { get; private set; }
 
@@ -118,7 +125,9 @@ namespace Fate.Systems.Character
             if (probeOrigin == null || lean == 0f)
                 return 1f;
 
-            var ray = new Ray(probeOrigin.position, probeOrigin.right * Mathf.Sign(lean));
+            Vector3 origin = _hasProbePose ? _self.TransformPoint(_probeLocalPosition) : probeOrigin.position;
+            Vector3 side = _hasProbePose ? _self.TransformDirection(_probeLocalSide) : probeOrigin.right;
+            var ray = new Ray(origin, side * Mathf.Sign(lean));
             float distance = probeDistance + 0.01f;
             return CharacterPhysics.Raycast(_self, ray, distance, probeMask, out RaycastHit hit)
                 ? Mathf.Clamp01(hit.distance / probeDistance)
@@ -128,6 +137,15 @@ namespace Fate.Systems.Character
         /// <summary>Called by <see cref="CharacterRigRunner"/> after the Animator has posed the character.</summary>
         public void Solve(float deltaTime)
         {
+            // The Animator has just posed the body and nothing has leaned it yet: remember where
+            // the probe sits unleaned, for next frame's wall check.
+            if (probeOrigin != null && body != null)
+            {
+                _probeLocalPosition = _self.InverseTransformPoint(probeOrigin.position);
+                _probeLocalSide = _self.InverseTransformDirection(body.right);
+                _hasProbePose = true;
+            }
+
             Amount = Mathf.Abs(Amount - Target) > 0.001f
                 ? Mathf.Lerp(Amount, Target, 1f - Mathf.Exp(-changeRate * deltaTime))
                 : Target;

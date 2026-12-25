@@ -48,6 +48,12 @@ namespace Fate.Systems.Character
         /// <summary>LeftHand or RightHand.</summary>
         public HumanBodyBones Hand => hand;
 
+        /// <summary>Diagnostics: how far the hand ended up from its goal after the last solve, in metres.</summary>
+        public float LastGoalError { get; private set; }
+
+        /// <summary>Diagnostics: shoulder-to-goal distance over arm length at the last solve. 1 or more = out of reach.</summary>
+        public float LastReach { get; private set; }
+
         public Vector3 PositionOffset => positionOffset;
         public Vector3 RotationOffset => rotationOffset;
 
@@ -108,6 +114,7 @@ namespace Fate.Systems.Character
             if (goalTarget == null || _upper == null || _lower == null || _end == null || goalWeight <= 0f)
             {
                 _hasUnsolved = false;
+                LastGoalError = LastReach = 0f;
                 return;
             }
 
@@ -125,6 +132,10 @@ namespace Fate.Systems.Character
                 AimElbow(goal, goalWeight);
 
             _end.rotation = Quaternion.Lerp(_end.rotation, endTargetRotation, rotationWeight * goalWeight);
+
+            float armLength = Vector3.Distance(_upper.position, _lower.position) + Vector3.Distance(_lower.position, _end.position);
+            LastReach = armLength > 0f ? Vector3.Distance(_upper.position, goalPosition) / armLength : 0f;
+            LastGoalError = Vector3.Distance(_end.position, goalPosition);
         }
 
         private void SolveTwoBone(Vector3 goal)

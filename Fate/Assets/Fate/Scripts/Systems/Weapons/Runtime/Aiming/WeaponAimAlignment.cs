@@ -23,7 +23,7 @@ namespace Fate.Systems.Weapons
         [Tooltip("How quickly the weapon comes up to / drops from the eye. Higher = snappier.")]
         [SerializeField] private float speed = 20f;
 
-        [Tooltip("Optional. While the weapon is blocked by a wall, it isn't brought to the eye.")]
+        [Tooltip("Optional. While the weapon is lowered by a wall, it isn't brought to the eye.")]
         [SerializeField] private WeaponCollision collision;
 
         [Tooltip("Turn the weapon so its barrel points down the view while aiming (needed for the reticle to sit on the screen centre). Off: keep the hold pose's angle (the kit's behaviour).")]
@@ -68,7 +68,9 @@ namespace Fate.Systems.Weapons
 
         public void ApplyPose(WeaponPoseStack stack, float deltaTime, ref Vector3 position, ref Quaternion rotation)
         {
-            bool blocked = collision != null && collision.IsBlocked;
+            // Only a lowered weapon leaves the eye. A light pull-back keeps the sight up (the
+            // collision layer runs after this one and slides the weapon back along the view).
+            bool blocked = collision != null && collision.IsLowered;
             float target = _aiming && !blocked ? 1f : 0f;
             Weight = Mathf.Abs(Weight - target) > 0.001f
                 ? Mathf.Lerp(Weight, target, 1f - Mathf.Exp(-speed * deltaTime))

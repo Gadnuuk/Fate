@@ -4104,7 +4104,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ecf65580c1968c43b346e5ce4dc679c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rayStartPoint: {fileID: 2111550594462328741}
+  rayStartPoint: {fileID: 8088767890781499145}
   viewOrienter: {fileID: 8088767890781499145}
   collisionMask:
     serializedVersion: 2
@@ -5645,6 +5645,7 @@ GameObject:
   - component: {fileID: 1624912372359207046}
   - component: {fileID: 5663787386686408488}
   - component: {fileID: 116863156200968292}
+  - component: {fileID: 4815162342108151623}
   m_Layer: 7
   m_Name: FatePlayer_Base
   m_TagString: Untagged
@@ -6414,3 +6415,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7713147012696640445}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4815162342108151623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8792115748664377874}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ef9862bd38f2924a9887d6cffed5db6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ads: {fileID: 0}
+  alignment: {fileID: 0}
+  sway: {fileID: 0}
+  collision: {fileID: 0}
+  lean: {fileID: 0}
+  window: 1
+  showOverlay: 1
+  logEverySecond: 0
+  jitterWarnMm: 3
+  errorWarnMm: 10

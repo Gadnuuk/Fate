@@ -367,8 +367,12 @@ MonoBehaviour:
   showWeapon: 1
   weaponIndex: 0
   weaponHolstered: 0
+  previewAds: 0
   showModelTuning: 0
   showHandlingTuning: 0
+  showVfxPreview: 0
+  vfxPreviewOn: 0
+  vfxShown: 7
 --- !u!114 &14
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -417,10 +421,11 @@ MonoBehaviour:
   mass: 0.4
   bounciness: 0.3
   editing: {fileID: 11400000, guid: a5876dc2fbfdcea4e95f05d25eac4458, type: 2}
-  showStats: 1
-  showPhysics: 1
-  showAudio: 1
-  showVfx: 1
+  editSection: 0
+  showRadius: 1
+  vfxPreviewOn: 0
+  vfxShown: 32
+  trailHandle: 0
   testSpeedScale: 1
   pawn: {fileID: 8792115748664377874, guid: 38e5cf520d85503469eb5d98e7a79906, type: 3}
   startingCount: 2
@@ -512,19 +517,21 @@ MonoBehaviour:
   templateArchetype: {fileID: 11400000, guid: 0004d6db52077eb4ba36e65f12643878, type: 2}
   weaponClass: {fileID: 11400000, guid: 31f723c69baa9fb4e9c1171fd854bf47, type: 2}
   newOpticName: Optic
+  newOpticModel: {fileID: 0}
   finish: {fileID: 11400000, guid: 75c0eae80bff4e9c80f49e840f8c4ebf, type: 2}
   audioProfile: {fileID: 11400000, guid: 08f05e11b7144deb88a1b6a72672b3bc, type: 2}
   vfxProfile: {fileID: 11400000, guid: b69047819aeb4b6da4307e29e276dee9, type: 2}
   fromCopy: 1
   copySource: {fileID: 0}
+  copyTypes: []
   editTarget: {fileID: 2768451150739007555, guid: 95070f6cf7b710748a13cd37ad97e008, type: 3}
   replacementMesh: {fileID: 0}
   meshChoice: 2
   showFinishSlots: 0
-  showPoints: 0
-  showOptics: 0
-  showOnCharacter: 0
-  showOther: 1
+  editSection: 0
+  vfxPreviewOn: 0
+  vfxShown: 7
+  vfxArchetype: 0
 --- !u!114 &17
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -1240,7 +1247,7 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: -0.050720256, y: -1.458058, z: -4.5525427}
+    m_Target: {x: -0.9167537, y: 0.9286869, z: -2.4090028}
     speed: 2
     m_Value: {x: -0.050720256, y: -1.458058, z: -4.5525427}
   m_RenderMode: 0
@@ -1288,11 +1295,11 @@ MonoBehaviour:
     m_GridAxis: 1
     m_gridOpacity: 0.5
   m_Rotation:
-    m_Target: {x: 0.008479775, y: -0.98820144, z: 0.059363358, w: 0.1411527}
+    m_Target: {x: -0.085407645, y: -0.7600252, z: 0.10209819, w: -0.63620204}
     speed: 2
     m_Value: {x: -0.008479511, y: 0.9881708, z: -0.05936151, w: -0.14114831}
   m_Size:
-    m_Target: 2.9466276
+    m_Target: 0.978565
     speed: 2
     m_Value: 2.9466276
   m_Ortho:
@@ -1756,7 +1763,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: b0230000
     m_LastClickedID: 9136
-    m_ExpandedIDs: 000000007ed5000080d5000082d5000084d5000086d5000088d500008ad500008cd500008ed5000090d5000092d5000094d5000096d5000098d500009ad500009cd500009ed50000a0d50000a2d50000a4d50000a6d50000a8d50000aad50000acd50000aed50000b0d50000b2d50000b4d50000b6d50000b8d50000bad50000bcd50000bed50000c0d50000c2d50000c4d50000c6d50000c8d50000cad50000ccd50000ced50000d0d50000d2d50000d4d50000d6d50000d8d50000dad50000dcd50000
+    m_ExpandedIDs: 000000004415040046150400481504004a1504004c1504004e15040050150400521504005415040056150400581504005a1504005c1504005e15040060150400621504006415040066150400681504006a1504006c1504006e15040070150400721504007415040076150400781504007a1504007c1504007e15040080150400821504008415040086150400881504008a1504008c1504008e15040090150400921504009415040096150400981504009a1504009c1504009e150400a0150400
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1785,7 +1792,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: 
     m_LastClickedID: 0
-    m_ExpandedIDs: 000000007ed5000080d5000082d5000084d5000086d5000088d500008ad500008cd500008ed5000090d5000092d5000094d5000096d5000098d500009ad500009cd500009ed50000a0d50000a2d50000a4d50000a6d50000a8d50000aad50000acd50000aed50000b0d50000b2d50000b4d50000b6d50000b8d50000bad50000bcd50000bed50000c0d50000c2d50000c4d50000c6d50000c8d50000cad50000ccd50000ced50000d0d50000d2d50000d4d50000d6d50000d8d50000dad50000dcd50000
+    m_ExpandedIDs: 000000004415040046150400481504004a1504004c1504004e15040050150400521504005415040056150400581504005a1504005c1504005e15040060150400621504006415040066150400681504006a1504006c1504006e15040070150400721504007415040076150400781504007a1504007c1504007e15040080150400821504008415040086150400881504008a1504008c1504008e15040090150400921504009415040096150400981504009a1504009c1504009e150400a0150400
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 

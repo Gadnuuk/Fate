@@ -34,11 +34,22 @@ namespace Fate.Systems.Weapons
         [Tooltip("How quickly the weapon moves between poses. Higher = snappier.")]
         [SerializeField] private float changeRate = 7f;
 
+        [Header("Stability")]
+        [Tooltip("How quickly the measured room shrinks when something gets closer. Higher = reacts to walls sooner.")]
+        [SerializeField] private float closingRate = 30f;
+
+        [Tooltip("How quickly the measured room grows back when the way clears. Lower = steadier near edges and corners.")]
+        [SerializeField] private float openingRate = 5f;
+
+        [Tooltip("Dead band (metres) around the blocked and lowered thresholds, so grazing a corner or walking with the head bobbing can't flick between poses.")]
+        [SerializeField] private float hysteresis = 0.04f;
+
         private Transform _self;
         private Vector3 _position;
         private Quaternion _rotation = Quaternion.identity;
+        private float _room = float.MaxValue;
 
-        /// <summary>True while anything is in front of the weapon.</summary>
+        /// <summary>True while anything is in front of the weapon (it's being pulled back or lowered).</summary>
         public bool IsBlocked { get; private set; }
 
         /// <summary>True while the weapon is lowered (too close to pull back).</summary>
@@ -54,8 +65,6 @@ namespace Fate.Systems.Weapons
         {
             Vector3 targetPosition = Vector3.zero;
             Quaternion targetRotation = Quaternion.identity;
-            IsBlocked = false;
-            IsLowered = false;
 
             CarriedWeapon weapon = switcher != null ? switcher.Current : null;
             float detectionLength = weapon != null ? weapon.Stats.wallCheckLength : 0f;
@@ -67,22 +76,39 @@ namespace Fate.Systems.Weapons
                 Vector3 forward = viewOrienter.forward;
                 Vector3 start = rayStartPoint.position - forward * 0.1f + viewOrienter.right * rayOffset.x + viewOrienter.up * rayOffset.y;
 
-                if (CharacterPhysics.SphereCast(_self, new Ray(start, forward), castRadius, detectionLength, collisionMask, out RaycastHit hit))
-                {
-                    IsBlocked = true;
-                    float room = Vector3.Distance(start, hit.point);
+                float measured = CharacterPhysics.SphereCast(_self, new Ray(start, forward), castRadius, detectionLength, collisionMask, out RaycastHit hit)
+                    ? Vector3.Distance(start, hit.point)
+                    : detectionLength;
 
-                    if (room > detectionLength - maxPullBack)
-                    {
-                        targetPosition = new Vector3(0f, 0f, -(detectionLength - room) * 1.2f);
-                    }
-                    else
-                    {
-                        IsLowered = true;
-                        targetPosition = loweredPosition;
-                        targetRotation = Quaternion.Euler(loweredRotation);
-                    }
+                // Shrink fast (don't clip into a wall you walk up to), grow back slowly: the cast
+                // starts at the hand, which bobs with the walk and moves with the lean, so near an
+                // edge it hits and misses on alternate frames.
+                _room = Mathf.Min(_room, detectionLength);
+                float rate = measured < _room ? closingRate : openingRate;
+                _room = Mathf.Lerp(_room, measured, 1f - Mathf.Exp(-rate * deltaTime));
+
+                // Thresholds with a dead band: entering a state needs the room to pass the line by
+                // `hysteresis`, and leaving it needs the room to come back past it the other way.
+                float lowerLine = detectionLength - maxPullBack;
+                IsLowered = IsLowered ? _room < lowerLine + hysteresis : _room < lowerLine - hysteresis;
+                IsBlocked = IsLowered || (IsBlocked ? _room < detectionLength - 0.001f : _room < detectionLength - hysteresis);
+
+                if (IsLowered)
+                {
+                    targetPosition = loweredPosition;
+                    targetRotation = Quaternion.Euler(loweredRotation);
                 }
+                else if (IsBlocked)
+                {
+                    float pull = Mathf.Clamp(detectionLength - _room, 0f, maxPullBack);
+                    targetPosition = new Vector3(0f, 0f, -pull * 1.2f);
+                }
+            }
+            else
+            {
+                _room = float.MaxValue;
+                IsBlocked = false;
+                IsLowered = false;
             }
 
             float t = 1f - Mathf.Exp(-changeRate * deltaTime);
